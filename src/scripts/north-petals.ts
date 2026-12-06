@@ -6,6 +6,9 @@ export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading
   const ink = offscreen.getContext("2d", { willReadFrequently: true });
   if (!ink) return;
   const spans = [...heading.querySelectorAll("span")];
+  // The title can be a logo image: treat its "INVENTING" and "NORTH" bands as the two lines.
+  const logo = heading.querySelector("img");
+  const logoBands = [[0, .24], [.24, 1]];
   const clamp = (x: number) => Math.max(0, Math.min(1, x));
   const smooth = (x: number) => x * x * (3 - 2 * x);
   const ease = (p: number, start: number, end: number) => smooth(clamp((p - start) / (end - start)));
@@ -19,6 +22,14 @@ export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading
 
   function lines() {
     const bounds = canvas.getBoundingClientRect();
+    if (logo) {
+      const rect = logo.getBoundingClientRect();
+      return logoBands.map(([start, end]) => ({
+        x: rect.left - bounds.left, y: rect.top - bounds.top + rect.height * start,
+        width: rect.width, height: rect.height * (end - start), text: "",
+        font: "", spacing: "0px", color: "", band: [start, end] as number[] | undefined,
+      }));
+    }
     return spans.map((span, index) => {
       const rect = span.getBoundingClientRect();
       const style = typography[index];
@@ -28,7 +39,7 @@ export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading
         width: rect.width, height: rect.height, text: span.textContent ?? "",
         font: `${style.weight} ${style.size * scale}px "${style.family}"`,
         spacing: `${style.spacing * scale}px`,
-        color: style.color,
+        color: style.color, band: undefined as number[] | undefined,
       };
     });
   }
@@ -36,6 +47,13 @@ export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading
   function drawText(geometry: ReturnType<typeof lines>) {
     ink!.clearRect(0, 0, width, height);
     for (const line of geometry) {
+      if (logo && line.band) {
+        if (!logo.complete || !logo.naturalWidth) continue;
+        const [start, end] = line.band;
+        ink!.drawImage(logo, 0, logo.naturalHeight * start, logo.naturalWidth, logo.naturalHeight * (end - start),
+          line.x, line.y, line.width, line.height);
+        continue;
+      }
       ink!.font = line.font;
       ink!.letterSpacing = line.spacing;
       ink!.fillStyle = line.color;
