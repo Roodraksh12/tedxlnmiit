@@ -5,6 +5,7 @@ import Footer from "../components/Footer.jsx";
 import "../styles/global.css";
 import NavWrapper from "../components/NavWrapper.jsx";
 import StarConstellation from "../components/StarConstellation.jsx";
+import RevealCurtain from "../components/RevealCurtain.astro";
 import { THEME_REVEAL_AT } from "../data/reveal.js";
 const { title = "Default Title", description = "Default Description", showFooter = true } = Astro.props;
 ---
@@ -168,6 +169,7 @@ const { title = "Default Title", description = "Default Description", showFooter
     </script>
   </head>
   <body class="text-white overflow-x-hidden min-h-screen relative isolate">
+    <RevealCurtain replay={Astro.url.pathname === "/"} />
     <NorthLoader />
     <div class="fixed inset-0 -z-10 pointer-events-none"><StarConstellation client:load /></div>
     <NavWrapper pathname={Astro.url.pathname} client:load />

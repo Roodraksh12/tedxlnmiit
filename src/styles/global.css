@@ -38,6 +38,10 @@ html {
 html[data-reveal="locked"] [data-reveal-secret] { display: none !important; }
 html:not([data-reveal="locked"]) [data-reveal-teaser] { display: none !important; }
 html[data-reveal-curtain] .north-loader { display: none !important; }
+/* While locked the whole site waits behind the curtain: only the stage is shown. */
+html[data-reveal="locked"] { overflow: hidden; }
+html[data-reveal="locked"] body > :not(.reveal-stage) { visibility: hidden !important; }
+html[data-reveal="locked"] .north-loader { display: none !important; }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.ticket-entry, [data-page-reload="holding"]) .site-page > main:not(:has([data-about-entrance], [data-north-hero])),
   html:not(.ticket-entry, [data-page-reload="holding"]) .north-layout {
