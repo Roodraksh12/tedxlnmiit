@@ -33,6 +33,11 @@ html {
 @media (min-width: 1200px) { html { scrollbar-gutter: stable; } }
 
 .site-page { padding-top: var(--site-header-height); }
+
+/* Theme reveal (src/data/reveal.js): theme content waits behind the curtain until the reveal. */
+html[data-reveal="locked"] [data-reveal-secret] { display: none !important; }
+html:not([data-reveal="locked"]) [data-reveal-teaser] { display: none !important; }
+html[data-reveal-curtain] .north-loader { display: none !important; }
 @media (prefers-reduced-motion: no-preference) {
   html:not(.ticket-entry, [data-page-reload="holding"]) .site-page > main:not(:has([data-about-entrance], [data-north-hero])),
   html:not(.ticket-entry, [data-page-reload="holding"]) .north-layout {

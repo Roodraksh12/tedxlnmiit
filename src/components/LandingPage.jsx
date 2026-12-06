@@ -13,7 +13,7 @@ const compassImage = {
 export default function LandingPage() {
   return (
     <>
-      <section className="north-hero" data-north-hero aria-labelledby="north-title">
+      <section className="north-hero" data-north-hero data-reveal-secret aria-labelledby="north-title">
         <div className="north-layout">
           <div className="north-copy">
             <h1 id="north-title">
@@ -62,7 +62,7 @@ export default function LandingPage() {
           <canvas className="north-petals" data-north-petals aria-hidden="true" />
         </div>
       </section>
-      <div className="north-course" data-north-course aria-hidden="true">
+      <div className="north-course" data-north-course data-reveal-secret aria-hidden="true">
         <span className="north-course-track">
           <span className="north-course-trace" />
           <span className="north-course-marker" />

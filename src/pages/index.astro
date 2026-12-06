@@ -9,6 +9,7 @@ import LandingPage from "../components/LandingPage.jsx";
 import TicketInvite from "../components/TicketInvite.astro";
 import HomeSpeakers from "../components/HomeSpeakers.astro";
 import Aftermovie from "../components/Aftermovie.astro";
+import RevealCurtain from "../components/RevealCurtain.astro";
 ---
 
 <MainLayout title="Inventing North | TEDxLNMIIT" description="Inventing North at TEDxLNMIIT. Explore ideas, stories, and conversations that challenge familiar directions and open new possibilities."  >
@@ -100,6 +101,7 @@ import Aftermovie from "../components/Aftermovie.astro";
 </script>
 
 
+<RevealCurtain replay />
 <LandingPage />
 
 <script>
@@ -109,7 +111,7 @@ import Aftermovie from "../components/Aftermovie.astro";
 
 
 
-<section class="home-countdown" data-north-waypoint aria-labelledby="countdown-status">
+<section class="home-countdown" data-north-waypoint data-reveal-secret aria-labelledby="countdown-status">
   <div class="countdown-layout">
     <h2 id="countdown-status" aria-live="polite">Time until the event</h2>
     <dl id="countdown">

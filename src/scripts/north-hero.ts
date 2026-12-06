@@ -4,9 +4,15 @@ const hero = document.querySelector<HTMLElement>('[data-north-hero]');
 const stage = hero?.querySelector<HTMLElement>('.north-layout');
 const course = document.querySelector<HTMLElement>('[data-north-course]');
 
-if (hero && stage && course && CSS.supports('clip-path', 'polygon(0 0, 100% 0, 0 100%)')) {
-  initNorthJourney(hero, stage, course);
+function startNorthJourney() {
+  if (hero && stage && course && CSS.supports('clip-path', 'polygon(0 0, 100% 0, 0 100%)')) {
+    initNorthJourney(hero, stage, course);
+  }
 }
+
+// Until the theme reveal (src/data/reveal.js) the hero is hidden behind the curtain; start it when it opens.
+if (document.documentElement.dataset.reveal === 'locked') window.addEventListener('tedx:reveal', startNorthJourney, { once: true });
+else startNorthJourney();
 
 function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLElement) {
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
