@@ -16,9 +16,13 @@ const { title = "Default Title", description = "Default Description", showFooter
     <script is:inline define:vars={{ revealAt: THEME_REVEAL_AT }}>
       (() => {
         const root = document.documentElement;
-        const mode = new URLSearchParams(location.search).get('reveal');
+        let mode = new URLSearchParams(location.search).get('reveal');
         let at = Date.parse(revealAt);
         try {
+          // ?reveal=open stays on for this tab until ?reveal=locked or ?reveal=now.
+          if (mode === 'open') sessionStorage.setItem('tedx-reveal-open', '1');
+          if (mode === 'locked' || mode === 'now') sessionStorage.removeItem('tedx-reveal-open');
+          if (!mode && sessionStorage.getItem('tedx-reveal-open')) mode = 'open';
           if (mode === 'now') sessionStorage.setItem('tedx-reveal-preview', String(Date.now() + 8000));
           if (mode === 'open' || mode === 'locked') sessionStorage.removeItem('tedx-reveal-preview');
           const preview = Number(sessionStorage.getItem('tedx-reveal-preview'));
