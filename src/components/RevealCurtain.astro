@@ -10,6 +10,7 @@ const ticks = Array.from({ length: 24 }, (_, index) => index * 15);
   <div class="reveal-curtain reveal-curtain--left" aria-hidden="true"></div>
   <div class="reveal-curtain reveal-curtain--right" aria-hidden="true"></div>
   <div class="reveal-centre">
+    <img class="reveal-logo" src="/images/logo-white2.webp" alt="TEDxLNMIIT" width="180" height="60" />
     <svg class="reveal-compass" viewBox="0 0 120 120" aria-hidden="true">
       <circle cx="60" cy="60" r="56" />
       {ticks.map(angle => <line x1="60" y1="6" x2="60" y2={angle % 90 === 0 ? 16 : 11} transform={`rotate(${angle} 60 60)`} />)}
@@ -70,18 +71,7 @@ const ticks = Array.from({ length: 24 }, (_, index) => index * 15);
       opened = true;
       clearInterval(timer);
       const wasLocked = root.dataset.reveal === "locked";
-      if (wasLocked) {
-        const top = stage!.getBoundingClientRect().top + scrollY;
-        if (scrollY > top + stage!.offsetHeight * .5) {
-          // Visitor is further down the page: switch without a curtain they would not see.
-          document.title = reveal!.title;
-          root.dataset.reveal = "open";
-          window.dispatchEvent(new Event("tedx:reveal"));
-          finish();
-          return;
-        }
-        scrollTo({ top: 0 });
-      }
+      if (wasLocked) scrollTo({ top: 0 });
       stage!.classList.add("is-overlay");
       document.title = reveal!.title;
       root.dataset.reveal = "open";
@@ -113,23 +103,17 @@ const ticks = Array.from({ length: 24 }, (_, index) => index * 15);
 <style>
   .reveal-stage {
     --curtain: #b0001d;
-    position: relative;
+    position: fixed;
+    inset: 0;
+    z-index: 90;
     isolation: isolate;
     display: grid;
     place-items: center;
-    min-height: calc(100svh - var(--site-header-height) - var(--site-bottom-nav-space, 0px));
     overflow: hidden;
     color: #fff8f6;
     text-align: center;
   }
   html:not([data-reveal="locked"], [data-reveal-curtain]) .reveal-stage:not(.is-overlay) { display: none; }
-  .reveal-stage.is-overlay,
-  html[data-reveal-curtain] .reveal-stage {
-    position: fixed;
-    inset: 0;
-    z-index: 90;
-    min-height: 0;
-  }
 
   .reveal-curtain {
     position: absolute;
@@ -170,6 +154,7 @@ const ticks = Array.from({ length: 24 }, (_, index) => index * 15);
   }
   .reveal-stage.is-opening .reveal-centre { opacity: 0; transform: scale(.96); }
 
+  .reveal-logo { width: clamp(132px, 16vw, 180px); height: auto; margin-bottom: clamp(4px, 2vh, 20px); }
   .reveal-compass { width: clamp(64px, 9vh, 92px); height: auto; overflow: visible; }
   .reveal-compass > circle { fill: #00000033; stroke: #fff8f6b3; stroke-width: 1.5; }
   .reveal-compass line { stroke: #fff8f6a6; stroke-width: 1.5; }
