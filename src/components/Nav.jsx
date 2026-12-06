@@ -1,7 +1,7 @@
 import { Compass, House, Images, Info, Megaphone, Mic, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { GlassLayer } from './liquid-glass/glass-layer';
-import { navigationOptics, navigationTint } from './liquid-glass/navigation-material';
+import { navigationBarOptics, navigationBarTint } from './liquid-glass/navigation-material';
 import TicketSlider from './TicketSlider';
 import './Nav.css';
 
@@ -35,7 +35,7 @@ export default function Navbar({ pathname = '/' }) {
           <img src="/images/logo-white2.webp" alt="TEDxLNMIIT" width="180" height="60" />
         </a>
         <nav className="ted-nav-links" aria-label="Main navigation" data-glass-host="" suppressHydrationWarning>
-          <GlassLayer material="clear" swell={false} tint={navigationTint} optics={navigationOptics} disabled={compact} />
+          <GlassLayer material="clear" swell={false} tint={navigationBarTint} optics={navigationBarOptics} disabled={compact} />
           <canvas className="ted-nav-lens" data-glass-route-lens="" aria-hidden="true" suppressHydrationWarning />
           {navigation.map(({ name, href }, index) => {
             const [Icon, shortName] = mobileLinks[href];

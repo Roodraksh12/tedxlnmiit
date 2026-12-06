@@ -616,7 +616,9 @@ function clipShape(value: string, box: Box): Path2D | null {
   return shape
 }
 
-export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: DomSnapshotOptions) {
+export function drawDom(target: CanvasRenderingContext2D, root: Element, options: DomSnapshotOptions) {
+  // The walk paints into `ctx`; layers that sit behind the page are painted apart and slipped under it.
+  let ctx = target
   const { origin, region, skip, onStale, cacheKey = document.documentElement.className, found } = options
   const originX = origin.left
   const originY = origin.top
@@ -764,8 +766,29 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
     if (clips) ctx.restore()
   }
   walk(root, 1)
-  for (let i = 0; i < deferred.length; i++) walk(deferred[i].element, deferred[i].opacity, true)
+  // Fixed and sticky elements paint on top, except those with a negative z-index (a starfield
+  // behind the page): on screen they sit under everything, so they go under the picture too.
+  const behind = deferred.filter(({ element }) => (parseInt(getComputedStyle(element).zIndex, 10) || 0) < 0)
+  for (let i = 0; i < deferred.length; i++) {
+    if (!behind.includes(deferred[i])) walk(deferred[i].element, deferred[i].opacity, true)
+  }
   ctx.globalAlpha = 1
+  if (!behind.length) return
+  const layer = document.createElement('canvas')
+  layer.width = target.canvas.width
+  layer.height = target.canvas.height
+  const under = layer.getContext('2d')
+  if (!under) return
+  under.setTransform(target.getTransform())
+  ctx = under
+  for (const { element, opacity } of behind) walk(element, opacity, true)
+  ctx = target
+  target.save()
+  target.setTransform(1, 0, 0, 1, 0, 0)
+  target.globalAlpha = 1
+  target.globalCompositeOperation = 'destination-over'
+  target.drawImage(layer, 0, 0)
+  target.restore()
 }
 
 /**
