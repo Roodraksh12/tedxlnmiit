@@ -5,12 +5,37 @@ import Footer from "../components/Footer.jsx";
 import "../styles/global.css";
 import NavWrapper from "../components/NavWrapper.jsx";
 import StarConstellation from "../components/StarConstellation.jsx";
+import { THEME_REVEAL_AT } from "../data/reveal.js";
 const { title = "Default Title", description = "Default Description", showFooter = true } = Astro.props;
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <MainHead title={title} description={description} canonical={Astro.url.href} />
+    <script is:inline define:vars={{ revealAt: THEME_REVEAL_AT }}>
+      (() => {
+        const root = document.documentElement;
+        const mode = new URLSearchParams(location.search).get('reveal');
+        let at = Date.parse(revealAt);
+        try {
+          if (mode === 'now') sessionStorage.setItem('tedx-reveal-preview', String(Date.now() + 8000));
+          if (mode === 'open' || mode === 'locked') sessionStorage.removeItem('tedx-reveal-preview');
+          const preview = Number(sessionStorage.getItem('tedx-reveal-preview'));
+          if (preview) at = preview;
+        } catch {}
+        const locked = mode === 'locked' || (mode !== 'open' && Date.now() < at);
+        root.dataset.reveal = locked ? 'locked' : 'open';
+        window.__tedxReveal = { at, title: document.title };
+        if (locked) {
+          document.title = document.title.replace(/Inventing North/gi, 'TEDxLNMIIT 2027').replace('TEDxLNMIIT 2027 | TEDxLNMIIT', 'TEDxLNMIIT 2027');
+          return;
+        }
+        let seen = false;
+        try { seen = localStorage.getItem('tedx-theme-revealed') === '1'; } catch {}
+        if (location.pathname === '/' && !location.hash && !seen && mode !== 'open' &&
+            !matchMedia('(prefers-reduced-motion: reduce)').matches) root.dataset.revealCurtain = '';
+      })();
+    </script>
     <script is:inline>
       (() => {
         const preference = matchMedia('(prefers-reduced-motion: reduce)');

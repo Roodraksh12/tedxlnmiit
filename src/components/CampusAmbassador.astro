@@ -1,0 +1,379 @@
+---
+import { ArrowUpRight } from "lucide-react";
+
+const carry = [
+  "Promote TEDxLNMIIT 2027 through your channels",
+  "Help organise TEDx-related events on your campus",
+  "Engage and inspire your community",
+  "Share the importance of ideas worth spreading",
+  "Represent TEDxLNMIIT at your institution",
+];
+const takeHome = [
+  "A free ticket to TEDxLNMIIT 2027",
+  "Exclusive TEDxLNMIIT merchandise and goodies",
+  "An official certificate for your contribution",
+  "Time with speakers and the people behind the event",
+  "Real leadership and organising experience",
+];
+const groups = [
+  { id: "carry", title: "What you carry", items: carry, start: 0 },
+  { id: "take-home", title: "What you take home", items: takeHome, start: 180 },
+];
+const principles = [
+  ["Spread ideas", "Be the reason a classmate hears a talk that changes their direction."],
+  ["Build connections", "Meet students, organisers and speakers who think the way you do."],
+  ["Grow with it", "Plan, pitch and lead, then put it to work on 10 January."],
+];
+const ticks = Array.from({ length: 72 }, (_, index) => index * 5);
+const bearings = Array.from({ length: 10 }, (_, index) => index * 36);
+const instagram = "https://www.instagram.com/tedxlnmiit";
+const email = "tedxlnmiit@lnmiit.ac.in";
+---
+
+<article class="ca" aria-labelledby="ca-title">
+  <div class="ca-chart">
+    <div class="ca-copy">
+      <header class="ca-hero">
+        <h1 id="ca-title">Carry the <span data-reveal-secret>north</span><span data-reveal-teaser>idea</span> to your campus.</h1>
+        <p class="ca-lede">
+          <span data-reveal-secret>Some follow a direction. Others invent one. </span>Campus ambassadors carry
+          TEDxLNMIIT 2027 to their college and bring their people to LNMIIT, Jaipur on 10 January 2027.<span data-reveal-teaser> This year's theme reveals soon.</span>
+        </p>
+        <div class="ca-status">
+          <svg class="ca-star" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0 12 8 20 10 12 12 10 20 8 12 0 10 8 8Z" /></svg>
+          <p><strong>Applications open soon.</strong> Follow us for the call.</p>
+          <div class="ca-links">
+            <a href={instagram} target="_blank" rel="noopener noreferrer">@tedxlnmiit on Instagram <ArrowUpRight size={15} aria-hidden="true" /></a>
+            <a href={`mailto:${email}`}>{email}</a>
+          </div>
+        </div>
+      </header>
+
+      {groups.map(({ id, title, items, start }) => (
+        <section class="ca-group" aria-labelledby={`ca-${id}`}>
+          <h2 id={`ca-${id}`}>{title}</h2>
+          <ol>
+            {items.map((item, index) => {
+              const bearing = start + index * 36;
+              return (
+                <li data-bearing={bearing}>
+                  <span class="ca-bearing" aria-hidden="true">
+                    <svg class="ca-mini" viewBox="0 0 20 20" style={`--bearing: ${bearing}deg`}><circle cx="10" cy="10" r="9" /><path d="M10 2 12 10H8Z" /><path d="M8 10H12L10 18Z" /></svg>
+                    {String(bearing).padStart(3, "0")}°
+                  </span>
+                  <span>{item}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ))}
+    </div>
+
+    <div class="ca-compass-rail" aria-hidden="true">
+      <figure class="ca-compass" data-ca-compass style="--needle: 0deg">
+        <svg viewBox="0 0 400 400">
+          <circle class="ca-rim" cx="200" cy="200" r="188" />
+          <circle class="ca-rim ca-rim--inner" cx="200" cy="200" r="150" />
+          <g class="ca-ticks">
+            {ticks.map(angle => (
+              <line x1="200" y1={angle % 45 === 0 ? 14 : 22} x2="200" y2="34" transform={`rotate(${angle} 200 200)`} />
+            ))}
+          </g>
+          <g class="ca-marks">
+            {bearings.map(angle => (
+              <circle cx="200" cy="56" r="3.2" transform={`rotate(${angle} 200 200)`} data-mark={angle} />
+            ))}
+          </g>
+          <g class="ca-cardinals">
+            <text x="200" y="88">N</text>
+            <text x="318" y="208">E</text>
+            <text x="200" y="326">S</text>
+            <text x="82" y="208">W</text>
+          </g>
+          <g class="ca-needle">
+            <path class="ca-needle-north" d="M200 70 214 200H186Z" />
+            <path class="ca-needle-south" d="M186 200H214L200 330Z" />
+            <circle cx="200" cy="200" r="9" />
+          </g>
+        </svg>
+        <figcaption><span data-ca-readout>000°</span> <span data-ca-label>North</span></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <section class="ca-principles" aria-labelledby="ca-principles-title">
+    <h2 id="ca-principles-title">Why it is worth your year</h2>
+    <dl>
+      {principles.map(([term, text]) => (
+        <div><dt>{term}</dt><dd>{text}</dd></div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="ca-close" aria-labelledby="ca-close-title">
+    <h2 id="ca-close-title">The call opens <span>soon.</span></h2>
+    <p>Applications for the 2027 Campus Ambassador programme are not open yet. We will announce them on Instagram first.</p>
+    <div class="ca-links">
+      <a href={instagram} target="_blank" rel="noopener noreferrer">Follow @tedxlnmiit <ArrowUpRight size={15} aria-hidden="true" /></a>
+      <a href={`mailto:${email}`}>Ask us a question</a>
+      <a href="/#ticket-prices">Get your ticket <ArrowUpRight size={15} aria-hidden="true" /></a>
+    </div>
+  </section>
+</article>
+
+<script>
+  const compass = document.querySelector<HTMLElement>("[data-ca-compass]");
+  const items = [...document.querySelectorAll<HTMLElement>(".ca [data-bearing]")];
+  const readout = document.querySelector<HTMLElement>("[data-ca-readout]");
+  const label = document.querySelector<HTMLElement>("[data-ca-label]");
+  const marks = [...document.querySelectorAll<SVGCircleElement>(".ca-compass [data-mark]")];
+
+  if (compass && readout && label && items.length) {
+    let angle = 0;
+    let scrolled: HTMLElement | undefined;
+    let hovered: HTMLElement | undefined;
+    let shown: HTMLElement | undefined;
+
+    const point = (item: HTMLElement | undefined) => {
+      if (item === shown) return;
+      shown = item;
+      const bearing = item ? Number(item.dataset.bearing) : 0;
+      const delta = ((bearing - angle) % 360 + 540) % 360 - 180;
+      angle += delta;
+      compass.style.setProperty("--needle", `${angle}deg`);
+      readout.textContent = `${String(bearing).padStart(3, "0")}°`;
+      label.textContent = item ? item.lastElementChild?.textContent ?? "" : "North";
+      items.forEach(entry => entry.toggleAttribute("data-active", entry === item));
+      marks.forEach(mark => mark.toggleAttribute("data-active", item !== undefined && Number(mark.dataset.mark) === bearing));
+    };
+    const update = () => point(hovered ?? scrolled);
+
+    items.forEach(item => {
+      item.addEventListener("pointerenter", () => { hovered = item; update(); });
+      item.addEventListener("pointerleave", () => { if (hovered === item) hovered = undefined; update(); });
+    });
+
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) scrolled = entry.target as HTMLElement;
+        else if (scrolled === entry.target) scrolled = undefined;
+      }
+      update();
+    }, { rootMargin: "-48% 0px -48% 0px" });
+    items.forEach(item => observer.observe(item));
+  }
+</script>
+
+<style>
+  .ca {
+    --ca-rule: #ffffff29;
+    --ca-muted: #b9b0b7;
+    --ca-ink: #f5f2eb;
+    width: min(100% - clamp(36px, 10vw, 144px), 1360px);
+    margin-inline: auto;
+    padding-block: clamp(28px, 6vh, 72px) clamp(64px, 10vw, 128px);
+    color: var(--ca-ink);
+  }
+  .ca ::selection { background: var(--color-tedx); color: white; }
+
+  .ca-chart {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    gap: clamp(32px, 6vw, 96px);
+  }
+
+  .ca-hero {
+    min-height: calc(100svh - var(--site-header-height) - clamp(28px, 6vh, 72px) - 40px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-bottom: 40px;
+  }
+  .ca h1 {
+    font: 400 clamp(3.6rem, 8.4vw, 6rem)/.88 var(--font-bebas);
+    letter-spacing: -.01em;
+    text-wrap: balance;
+    max-width: 9ch;
+  }
+  .ca h1 span, .ca-close h2 span { color: var(--color-tedx); }
+  .ca-lede {
+    max-width: 46ch;
+    margin-top: 24px;
+    color: #d6cdd4;
+    font-size: clamp(.95rem, 1.3vw, 1.1rem);
+    line-height: 1.7;
+  }
+
+  .ca-status {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px 14px;
+    align-items: center;
+    max-width: 520px;
+    margin-top: clamp(28px, 4vw, 44px);
+    padding-top: 20px;
+    border-top: 1px solid var(--ca-rule);
+  }
+  .ca-star { width: 18px; height: 18px; fill: var(--color-tedx); }
+  .ca-status p { font-size: .95rem; color: var(--ca-muted); }
+  .ca-status strong { color: var(--ca-ink); font-weight: 600; }
+  .ca-status .ca-links { grid-column: 2; }
+
+  .ca-links { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+  .ca-links a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    font-size: .88rem;
+    color: var(--ca-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-tedx);
+    text-underline-offset: 5px;
+    transition: color .2s ease-out;
+  }
+  .ca-links a:hover { color: var(--color-tedx); }
+  .ca-links svg { color: var(--color-tedx); }
+  .ca a:focus-visible { outline: 2px solid white; outline-offset: 4px; border-radius: 2px; }
+
+  .ca-group { padding-block: clamp(36px, 6vw, 72px) 8px; }
+  .ca-group h2, .ca-principles h2 {
+    font: 400 clamp(2.4rem, 5vw, 4rem)/.95 var(--font-bebas);
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--ca-rule);
+  }
+  .ca-group ol { list-style: none; }
+  .ca-group li {
+    display: grid;
+    grid-template-columns: 4.2rem 1fr;
+    align-items: baseline;
+    gap: 16px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--ca-rule);
+    color: var(--ca-muted);
+    font-size: clamp(1rem, 1.6vw, 1.25rem);
+    line-height: 1.45;
+    transition: color .3s ease-out;
+  }
+  .ca-bearing {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font: 500 .78rem/1 var(--font-primary);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: .04em;
+    color: #8a8189;
+    transition: color .3s ease-out;
+  }
+  .ca-mini { display: none; width: 18px; height: 18px; flex: none; }
+  .ca-mini circle { fill: none; stroke: #ffffff47; }
+  .ca-mini path { fill: #8a8189; transform: rotate(var(--bearing)); transform-origin: 10px 10px; transition: fill .3s ease-out; }
+  .ca-mini path:first-of-type { fill: #b9b0b7; }
+  .ca-group li[data-active] .ca-mini path:first-of-type { fill: var(--color-tedx); }
+  .ca-group li[data-active] { color: var(--ca-ink); }
+  .ca-group li[data-active] .ca-bearing { color: var(--color-tedx); }
+
+  .ca-compass-rail { position: relative; }
+  .ca-copy { padding-bottom: min(28svh, 240px); }
+  .ca-compass {
+    position: sticky;
+    top: calc(var(--site-header-height) + max(24px, (100svh - var(--site-header-height) - min(560px, 80svh)) / 2));
+    width: min(100%, 560px, 72svh);
+    margin-inline: auto;
+  }
+  .ca-compass svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .ca-rim { fill: none; stroke: #ffffff3d; stroke-width: 1.2; }
+  .ca-rim--inner { stroke: #ffffff1f; stroke-dasharray: 2 6; }
+  .ca-ticks line { stroke: #ffffff52; stroke-width: 1; }
+  .ca-marks circle { fill: #070609; stroke: #ffffff80; stroke-width: 1.2; transition: fill .3s ease-out, stroke .3s ease-out; }
+  .ca-marks circle[data-active] { fill: var(--color-tedx); stroke: var(--color-tedx); }
+  .ca-cardinals text { fill: #ddd4db; font: 400 22px var(--font-bebas); text-anchor: middle; letter-spacing: .04em; }
+  .ca-cardinals text:first-child { fill: var(--color-tedx); }
+  .ca-needle {
+    transform: rotate(var(--needle));
+    transform-origin: 200px 200px;
+    transition: transform .9s cubic-bezier(.16, 1, .3, 1);
+  }
+  .ca-needle-north { fill: var(--color-tedx); }
+  .ca-needle-south { fill: #e7e1e6; }
+  .ca-needle circle { fill: #070609; stroke: #e7e1e6; stroke-width: 2; }
+  .ca-compass figcaption {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 18px;
+    min-height: 2.6em;
+    color: var(--ca-muted);
+    font-size: .85rem;
+    text-align: center;
+  }
+  .ca-compass [data-ca-readout] {
+    color: var(--color-tedx);
+    font: 600 .85rem/1.5 var(--font-primary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-motion="reduced"]) .ca-needle { animation: ca-settle 1.6s cubic-bezier(.16, 1, .3, 1) .35s backwards; }
+  }
+  @keyframes ca-settle {
+    from { transform: rotate(-118deg); }
+  }
+
+  .ca-principles { margin-top: 24px; }
+  @media (max-width: 900px) { .ca-principles { margin-top: clamp(56px, 12vw, 96px); } }
+  .ca-principles dl {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ca-principles dl > div {
+    padding: 24px clamp(16px, 2.5vw, 36px) 0 0;
+  }
+  .ca-principles dl > div + div {
+    padding-left: clamp(16px, 2.5vw, 36px);
+    border-left: 1px solid var(--ca-rule);
+  }
+  .ca-principles dt { font: 400 clamp(1.6rem, 2.6vw, 2.2rem)/1 var(--font-bebas); }
+  .ca-principles dd { margin-top: 10px; color: var(--ca-muted); font-size: .95rem; line-height: 1.65; max-width: 34ch; }
+
+  .ca-close {
+    margin-top: clamp(80px, 12vw, 160px);
+    padding-top: clamp(32px, 5vw, 56px);
+    border-top: 2px solid var(--color-tedx);
+  }
+  .ca-close h2 { font: 400 clamp(3.2rem, 8vw, 6rem)/.9 var(--font-bebas); }
+  .ca-close p { max-width: 52ch; margin: 18px 0 14px; color: var(--ca-muted); line-height: 1.7; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ca-needle, .ca-marks circle, .ca-group li, .ca-bearing { transition: none; }
+  }
+
+  @media (max-width: 900px) {
+    .ca-chart { grid-template-columns: 1fr; gap: 0; }
+    .ca-copy { padding-bottom: 0; }
+    .ca-mini { display: block; }
+    .ca-group li { grid-template-columns: 5.2rem 1fr; }
+    .ca-compass-rail { order: -1; }
+    .ca-compass { position: relative; top: auto; width: min(62vw, 250px); margin: 4px auto 0; }
+    .ca-compass figcaption { display: none; }
+    .ca-hero { min-height: 0; padding-block: 20px 8px; align-items: center; text-align: center; }
+    .ca h1 { margin-inline: auto; }
+    .ca-lede { margin-inline: auto; }
+    .ca-status { text-align: start; margin-inline: auto; }
+    .ca-principles dl { grid-template-columns: 1fr; }
+    .ca-principles dl > div, .ca-principles dl > div + div { padding: 20px 0; border-left: 0; border-bottom: 1px solid var(--ca-rule); }
+  }
+  @media (max-width: 600px) {
+    .ca { padding-top: 12px; }
+    .ca-compass { width: min(40vw, 150px); }
+    .ca-hero { padding-top: 10px; }
+    .ca h1 { font-size: clamp(2.9rem, 14vw, 3.9rem); }
+    .ca-lede { margin-top: 14px; font-size: .9rem; line-height: 1.6; }
+    .ca-status { margin-top: 18px; padding-top: 14px; }
+  }
+  @media (max-width: 480px) {
+    .ca-group li { grid-template-columns: 4.6rem 1fr; gap: 10px; padding: 16px 0; }
+    .ca-status .ca-links { gap: 0 20px; }
+  }
+</style>
