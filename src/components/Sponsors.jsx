@@ -142,7 +142,7 @@ export default function Sponsors() {
 function PartnerTile({ partner, rolling = false }) {
   const content = (
     <>
-      <span className="partner-logo"><img src={partner.logo} alt="" width="130" height="56" loading="lazy" decoding="async" /></span>
+      <span className="partner-logo"><img src={partner.logo} alt="" width="130" height="56" loading={rolling ? "eager" : "lazy"} fetchPriority="low" decoding="async" /></span>
       <span className="partner-name">{partner.name}</span>
     </>
   );
