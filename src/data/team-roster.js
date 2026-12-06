@@ -7,14 +7,16 @@ export const teamGroups = {
   Organizers: members('Organizer', ['Pranav Vashisth', 'Samar Goyal', 'Praneel Dev', 'Vedha Sinkar']),
   Heads: [
     ...members('Website Development Head', ['Roodraksh Agrawal']),
-    ...members('Sponsorship Head', ['Manan Vaish', 'Kavya Jethani']),
+    ...members('Sponsorship Head', ['Manan Vaish']),
+    { name: 'Kavya Jethani', role: ['Sponsorship Head'], image: '/images/kavya-jethani.webp' },
     ...members('Creative Head', ['K Arya Sekhar Das', 'Rutwik Naik', 'Somik Jain', 'Kaustubh Gera']),
     ...members('Social Media Head', ['Aayana Jain']),
     ...members('Event Management Head', ['Adwaiy Mahajan']),
     ...members('Speaker Outreach Head', ['Diksha Sakhi']),
   ],
   Creative: [
-    ...members('Graphic Designing', ['Aanya Agarwal', 'Gargi Atrey', 'Aditya Mittal', 'Rehana Sharma', 'Sahil Lulani', 'Naman Rathi', 'Priyam Srivastava', 'Mridul Sharma']),
+    { name: 'Aanya Agarwal', role: ['Graphic Designing'], image: '/images/aanya-agarwal.jpg', crop: 'headshot' },
+    ...members('Graphic Designing', ['Gargi Atrey', 'Aditya Mittal', 'Rehana Sharma', 'Sahil Lulani', 'Naman Rathi', 'Priyam Srivastava', 'Mridul Sharma']),
     ...members('Video Editing', ['Priyanshu Naruka']),
     ...members('Website Development', ['Harshit Lalwani']),
   ],
