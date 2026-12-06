@@ -7,12 +7,12 @@ export const teamGroups = {
   Organizers: members('Organizer', ['Pranav Vashisth', 'Samar Goyal', 'Praneel Dev', 'Vedha Sinkar']),
   Heads: [
     ...members('Website Development Head', ['Roodraksh Agrawal']),
-    ...members('Sponsorship Head', ['Manan Vaish']),
     { name: 'Kavya Jethani', role: ['Sponsorship Head'], image: '/images/kavya-jethani.webp' },
-    ...members('Creative Head', ['K Arya Sekhar Das', 'Rutwik Naik', 'Somik Jain', 'Kaustubh Gera']),
+    ...members('Sponsorship Head', ['Manan Vaish']),
+    ...members('Creative Head', ['Somik Jain', 'Rutwik Naik', 'Kaustubh Gera', 'K Arya Sekhar Das']),
     ...members('Social Media Head', ['Aayana Jain']),
-    ...members('Event Management Head', ['Adwaiy Mahajan']),
     ...members('Speaker Outreach Head', ['Diksha Sakhi']),
+    ...members('Event Management Head', ['Adwaiy Mahajan']),
   ],
   Creative: [
     { name: 'Aanya Agarwal', role: ['Graphic Designing'], image: '/images/aanya-agarwal.jpg', crop: 'headshot' },
