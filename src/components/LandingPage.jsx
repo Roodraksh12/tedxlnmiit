@@ -16,7 +16,10 @@ export default function LandingPage() {
       <section className="north-hero" data-north-hero aria-labelledby="north-title">
         <div className="north-layout">
           <div className="north-copy">
-            <h1 id="north-title"><span>Inventing</span>{' '}<span className="north-title-north">North.</span></h1>
+            <h1 id="north-title">
+              <img className="north-title-north north-title-logo" src="/images/inventing-north.webp"
+                alt="Inventing North" width="2000" height="1011" fetchPriority="high" decoding="async" />
+            </h1>
             <div className="north-details">
               <p className="north-statement">Some follow a direction. Others invent one.</p>
               <p className="north-event"><time dateTime="2027-01-10">10 January 2027</time><span aria-hidden="true">/</span> LNMIIT, Jaipur</p>
