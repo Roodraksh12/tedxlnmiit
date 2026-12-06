@@ -74,7 +74,7 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
     hero.style.setProperty('--north-details-visible', details > .04 ? 'visible' : 'hidden');
     hero.style.setProperty('--north-handoff', String(handoff));
     hero.style.setProperty('--north-arc', String(arc));
-    hero.style.setProperty('--north-orbit-opacity', String(phase(progress, .12, .36) * (1 - phase(progress, .78, .9))));
+    hero.style.setProperty('--north-orbit-opacity', String(phase(progress, .12, .36) * (1 - phase(progress, .70, .73))));
     hero.style.setProperty('--north-lock', String(Math.sin(lock * Math.PI) * .52));
     hero.style.setProperty('--north-lock-scale', String(1 + lock * .17));
     hero.style.setProperty('--north-trace', String(trace));
