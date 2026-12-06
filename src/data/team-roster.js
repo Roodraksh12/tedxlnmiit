@@ -16,9 +16,9 @@ export const teamGroups = {
   ],
   Creative: [
     { name: 'Aanya Agarwal', role: ['Graphic Designing'], image: '/images/aanya-agarwal.jpg', crop: 'headshot' },
-    ...members('Graphic Designing', ['Gargi Atrey', 'Aditya Mittal', 'Rehana Sharma', 'Sahil Lulani', 'Naman Rathi', 'Priyam Srivastava', 'Mridul Sharma']),
-    ...members('Video Editing', ['Priyanshu Naruka']),
+    ...members('Graphic Designing', ['Gargi Atrey', 'Aditya Mittal', 'Rehana Sharma', 'Sahil Lulani']),
     ...members('Website Development', ['Harshit Lalwani']),
+    ...members('Video Editing', ['Priyanshu Naruka', 'Priyam Srivastava', 'Mridul Sharma']),
   ],
   Outreach: members('Speaker Outreach', ['Paridhi Goyal', 'Aadish Khurana', 'Girisha Saini', 'Shambhavi Ojha', 'Anugya Mittal', 'Varun Rastogi']),
   Content: members('Content Writing', ['Madhura Vyas', 'Lavanya Gupta', 'Garvit Garg', 'Sanskriti Singh', 'Nehal', 'Aagam Jain']),
