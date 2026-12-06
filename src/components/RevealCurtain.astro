@@ -21,8 +21,8 @@ const ticks = Array.from({ length: 24 }, (_, index) => index * 15);
       </g>
     </svg>
     <h1 id="reveal-title" class="reveal-title">A new direction<br />is coming.</h1>
-    <p class="reveal-date"><span data-reveal-tense>The TEDxLNMIIT 2027 theme reveals on</span> <time data-reveal-date></time>.</p>
-    <dl class="reveal-countdown" data-reveal-countdown aria-label="Time until the theme reveal">
+    <p class="reveal-date"><span data-reveal-tense>The TEDxLNMIIT 2027 website reveals on</span> <time data-reveal-date></time>.</p>
+    <dl class="reveal-countdown" data-reveal-countdown aria-label="Time until the website reveal">
       {units.map(unit => (
         <div><dt>{unit}</dt><dd data-unit={unit}>00</dd></div>
       ))}
@@ -91,7 +91,7 @@ const ticks = Array.from({ length: 24 }, (_, index) => index * 15);
     } else if (root.hasAttribute("data-reveal-curtain") && stage.hasAttribute("data-reveal-replay")) {
       tick();
       const tense = stage.querySelector("[data-reveal-tense]");
-      if (tense) tense.textContent = "The TEDxLNMIIT 2027 theme was revealed on";
+      if (tense) tense.textContent = "The TEDxLNMIIT 2027 website was revealed on";
       stage.querySelector("[data-reveal-countdown]")?.setAttribute("hidden", "");
       setTimeout(open, 500);
     } else {
