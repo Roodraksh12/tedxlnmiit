@@ -448,11 +448,10 @@ const { name, image, linkedin } = faculty[0];
     color: #777277;
   }
   .team-roster-portrait:has(.team-roster-image img) {
-    background: #000;
+    background: transparent;
     border-color: transparent;
-    mix-blend-mode: screen;
   }
-  .team-roster-image:has(img) { background: #000; }
+  .team-roster-image:has(img) { background: transparent; }
   .team-roster-image[data-tone="1"] { background: #232124; }
   .team-roster-image[data-tone="2"] { background: #141315; }
   .team-roster-image[data-tone="3"] { background: #201e21; }
