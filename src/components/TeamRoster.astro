@@ -44,15 +44,7 @@ const { name, image, linkedin } = faculty[0];
                 </svg>
                 {(
                   <>
-                    <span class="team-roster-member-name" aria-hidden="true">
-                      {member.name.split(" ").map((word) => (
-                        <span class="team-roster-word">
-                          {Array.from(word, (letter) => (
-                            <span class="team-roster-segment"><i data-letter={letter}>{letter}</i></span>
-                          ))}
-                        </span>
-                      ))}
-                    </span>
+                    <span class="team-roster-member-name" aria-hidden="true">{member.name}</span>
                     <span class="team-roster-member-role" aria-hidden="true">
                       {member.role.map((role) => <span>{role}</span>)}
                     </span>
@@ -152,30 +144,12 @@ const { name, image, linkedin } = faculty[0];
     else setTimeout(warmRemainingPortraits, 100);
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     const easeOut = "cubic-bezier(.2,.72,.3,1)";
-    // Sampled from the reference wipe at 40 ms intervals.
-    const wipeFrames = [0, .13, .31, .48, .68, .75, .81, .86, .9, .94, .96, .97, .98, .99, 1]
-      .map((coverage) => ({ clipPath: `inset(0 0 ${100 * (1 - coverage)}% 0)` }));
     let selectedTab = 0;
     let displayedTab = 0;
     let selectedRow = 0;
     let portraitTone = 0;
     let portraitRequest = 0;
     let listMotion: Animation | undefined;
-
-    function showPortrait(next: HTMLElement) {
-      if (reducedMotion.matches) {
-        portrait.replaceChildren(next);
-        return;
-      }
-
-      const previous = Array.from(portrait.children);
-      portrait.append(next);
-      const wipe = next.animate(wipeFrames, { duration: 200, fill: "both" });
-      wipe.onfinish = () => {
-        previous.forEach((layer) => layer.remove());
-        wipe.cancel();
-      };
-    }
 
     function selectRow(index: number, force = false) {
       if (selectedRow === index && !force) return;
@@ -202,13 +176,13 @@ const { name, image, linkedin } = faculty[0];
         const present = () => {
           if (request !== portraitRequest) return;
           next.replaceChildren(photo);
-          showPortrait(next);
+          portrait.replaceChildren(next);
         };
         if (source.complete && source.naturalWidth) present();
         else void decodePortrait(member.image).then(present, () => {
           if (request !== portraitRequest) return;
           portrait.setAttribute("aria-label", `Portrait unavailable for ${member.name}`);
-          showPortrait(next);
+          portrait.replaceChildren(next);
         });
       } else {
         const tone = (displayedTab + index) % 4;
@@ -216,17 +190,9 @@ const { name, image, linkedin } = faculty[0];
         next.dataset.tone = String(portraitTone);
         portrait.setAttribute("aria-label", "Portrait unavailable for " + rows[index].getAttribute("aria-label"));
         profile.hidden = true;
-        showPortrait(next);
+        portrait.replaceChildren(next);
       }
 
-      if (reducedMotion.matches) return;
-      rows[index].querySelectorAll(".team-roster-segment i").forEach((segment, position) => {
-        segment.getAnimations().forEach((animation) => animation.cancel());
-        segment.animate(
-          [{ transform: "translateY(0)" }, { transform: "translateY(-100%)" }],
-          { duration: 230, delay: position * 11, easing: easeOut },
-        );
-      });
     }
 
     function selectTab(index: number) {
@@ -388,14 +354,6 @@ const { name, image, linkedin } = faculty[0];
   .team-roster-row[aria-current="true"] { border-bottom-color: var(--roster-motion); }
   .team-roster-arrow { width: 20px; opacity: 0; color: var(--roster-motion); }
   .team-roster-row[aria-current="true"] .team-roster-arrow { opacity: 1; }
-  .team-roster-segment { flex: 1; overflow: hidden; }
-  .team-roster-segment i, .team-roster-segment i::after {
-    display: block;
-    width: 100%;
-    height: 100%;
-    background: var(--placeholder-fill);
-  }
-  .team-roster-segment i::after { content: ""; transform: translateY(100%); }
   .team-roster-member { color: #c5c0c3; }
   .team-roster-member[aria-current="true"] { color: white; }
   .team-roster-member-name {
@@ -405,17 +363,6 @@ const { name, image, linkedin } = faculty[0];
     font-size: clamp(1.125rem, 2.5vw, 2.25rem);
     line-height: 1.12;
     letter-spacing: -.035em;
-  }
-  .team-roster-word { display: inline-flex; }
-  .team-roster-word .team-roster-segment { flex: none; }
-  .team-roster-word .team-roster-segment i {
-    position: relative;
-    font-style: normal;
-  }
-  .team-roster-word .team-roster-segment i::after {
-    position: absolute;
-    inset: 0;
-    content: attr(data-letter);
   }
   .team-roster-member-role {
     display: grid;
