@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import "./Sponsors.css";
 
@@ -18,24 +18,9 @@ export default function Sponsors() {
   }, []);
 
   const currentPartners = [
-    {
-      name: "The YAKKS",
-      logo: "/CurrentPartners/YAKKS.webp",
-      link: "https://www.instagram.com/yakks.media?igsh=MXc5NWlkcHp5emVhdA==",
-      domain: "Videography",
-    },
-    {
-      name: "The Fern Residency",
-      logo: "/CurrentPartners/fern.webp",
-      link: "https://www.instagram.com/the_fern_residency_jaipur?igsh=anNkeHgwangzMGYz",
-      domain: "Hospitality",
-    },
-    {
-      name: "Imagination",
-      logo: "/CurrentPartners/ImagiLogoe.webp",
-      link: "https://www.instagram.com/imagination.lnmiit/",
-      domain: "Photography",
-    },
+    { domain: "Videography" },
+    { domain: "Residency" },
+    { domain: "Photography" },
   ];
 
   const previousPartners = [
@@ -57,29 +42,9 @@ export default function Sponsors() {
       <div className="text-center">
         <h2 className="partners-title">Current <span>Partners</span></h2>
 
-        <div className="flex flex-wrap justify-center gap-10">
+        <div className="current-partners-grid">
           {currentPartners.map((partner, i) => (
-            <a
-              key={i}
-              href={partner.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="bg-white rounded-2xl p-8 shadow-xl hover:scale-105 transition-transform w-56 h-56 flex flex-col justify-center items-center"
-            >
-              <img
-  src={partner.logo}
-  alt={partner.name}
-  className="object-contain w-40 h-24 mb-3"
-/>
-
-<p className="text-black font-semibold text-center text-sm mb-1">
-  {partner.name}
-</p>
-
-<p className="text-gray-600 text-center text-xs py-2">
-  {partner.domain}
-</p>
-            </a>
+            <CurrentPartnerPlaceholder key={i} domain={partner.domain} />
           ))}
         </div>
       </div>
@@ -136,6 +101,51 @@ export default function Sponsors() {
         </a>
       </div>
     </section>
+  );
+}
+
+function CurrentPartnerPlaceholder({ domain }) {
+  const [flipped, setFlipped] = useState(false);
+  const hoverTimer = useRef(null);
+  const suppressHover = useRef(false);
+
+  useEffect(() => () => clearTimeout(hoverTimer.current), []);
+
+  function handlePointerEnter(event) {
+    if (event.pointerType === "touch" || suppressHover.current) return;
+    hoverTimer.current = setTimeout(() => setFlipped(true), 1500);
+  }
+
+  function handlePointerLeave() {
+    clearTimeout(hoverTimer.current);
+    suppressHover.current = false;
+    setFlipped(false);
+  }
+
+  function handleClick() {
+    clearTimeout(hoverTimer.current);
+    suppressHover.current = true;
+    setFlipped(value => !value);
+  }
+
+  return (
+    <button
+      type="button"
+      className={`current-partner-card${flipped ? " is-flipped" : ""}`}
+      aria-label={`Partner placeholder. Domain: ${domain}`}
+      aria-pressed={flipped}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
+      onClick={handleClick}
+    >
+      <span className="current-partner-inner">
+        <span className="current-partner-face current-partner-front" aria-hidden="true" />
+        <span className="current-partner-face current-partner-back" aria-hidden="true">
+          <span className="current-partner-domain-label">Domain</span>
+          <span className="current-partner-domain">{domain}</span>
+        </span>
+      </span>
+    </button>
   );
 }
 

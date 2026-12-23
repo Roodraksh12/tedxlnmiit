@@ -1,6 +1,6 @@
 ---
 import { currentSpeakers } from "../data/currentSpeakers.js";
-import { ArrowUpRight, Plus } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, Plus } from "lucide-react";
 ---
 <section class="home-speakers" id="speakers-2027" data-north-waypoint aria-labelledby="current-lineup-title">
   <header>
@@ -9,7 +9,7 @@ import { ArrowUpRight, Plus } from "lucide-react";
   </header>
 
   {currentSpeakers.map(speaker => (
-    <article class="spotlight" id={`spotlight-${speaker.id}`} data-spotlight aria-labelledby={`spotlight-name-${speaker.id}`}>
+    <article class="spotlight" id={`spotlight-${speaker.id}`} data-spotlight aria-labelledby={`spotlight-name-${speaker.id}`} hidden={speaker.id !== currentSpeakers[0].id}>
       <div class="spotlight-portrait">
         <img src={speaker.image} alt="" loading="lazy" decoding="async" width="720" height="800" />
       </div>
@@ -23,16 +23,21 @@ import { ArrowUpRight, Plus } from "lucide-react";
           {speaker.linkedin && <a href={speaker.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <ArrowUpRight size={14} aria-hidden="true" /></a>}
         </details>
       </div>
+      <div class="spotlight-navigation" aria-label="Speaker navigation">
+        <button type="button" data-previous aria-label="Previous speaker"><ChevronLeft size={22} aria-hidden="true" /></button>
+        <button type="button" data-next aria-label="Next speaker"><ChevronRight size={22} aria-hidden="true" /></button>
+      </div>
     </article>
   ))}
 
-  <div class="spotlight-roster" role="tablist" aria-label="2027 speaker lineup" hidden>
-    {currentSpeakers.map(speaker => (
-      <button type="button" role="tab" id={`speaker-tab-${speaker.id}`} aria-controls={`spotlight-${speaker.id}`} aria-label={speaker.name}>
+  <div class="speaker-lineup" aria-label="2027 speaker lineup">
+    {currentSpeakers.map((speaker, index) => (
+      <button type="button" class="speaker-lineup-item" data-speaker-index={index} aria-label={`Show ${speaker.name}`} aria-current={index === 0 ? "true" : undefined}>
         <img src={speaker.image} alt="" loading="lazy" decoding="async" width="160" height="160" />
         <span>{speaker.name}</span>
       </button>
     ))}
+    <p class="lineup-notice">To be announced</p>
   </div>
 </section>
 
@@ -40,8 +45,9 @@ import { ArrowUpRight, Plus } from "lucide-react";
   const section = document.getElementById("speakers-2027");
   if (section) {
     const panels = [...section.querySelectorAll<HTMLElement>("[data-spotlight]")];
-    const tabs = [...section.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
-    const roster = section.querySelector<HTMLElement>(".spotlight-roster")!;
+    const previous = [...section.querySelectorAll<HTMLButtonElement>("[data-previous]")];
+    const next = [...section.querySelectorAll<HTMLButtonElement>("[data-next]")];
+    const lineupButtons = [...section.querySelectorAll<HTMLButtonElement>("[data-speaker-index]")];
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
     let active = -1;
 
@@ -50,8 +56,6 @@ import { ArrowUpRight, Plus } from "lucide-react";
       if (active >= 0) panels[active].getAnimations({ subtree: true }).forEach(animation => animation.cancel());
       panels.forEach((panel, position) => {
         panel.hidden = index !== position;
-        tabs[position].tabIndex = index === position ? 0 : -1;
-        tabs[position].setAttribute("aria-selected", String(index === position));
       });
       const panel = panels[index];
       if (active >= 0 && !reducedMotion.matches) {
@@ -65,24 +69,25 @@ import { ArrowUpRight, Plus } from "lucide-react";
         );
       }
       active = index;
+      previous.forEach(button => button.disabled = panels.length < 2);
+      next.forEach(button => button.disabled = panels.length < 2);
+      lineupButtons.forEach((button, position) => {
+        if (position === index) button.setAttribute("aria-current", "true");
+        else button.removeAttribute("aria-current");
+      });
     }
 
-    tabs.forEach((tab, index) => {
-      panels[index].setAttribute("role", "tabpanel");
-      panels[index].setAttribute("aria-labelledby", tab.id);
-      tab.addEventListener("click", () => select(index));
-      tab.addEventListener("keydown", event => {
-        const direction = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
-        const next = event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 :
-          direction ? (index + direction + tabs.length) % tabs.length : index;
-        if (next === index) return;
-        event.preventDefault();
-        select(next);
-        tabs[next].focus();
-      });
-    });
     select(0);
-    roster.hidden = false;
+    previous.forEach(button => button.addEventListener("click", () => select((active - 1 + panels.length) % panels.length)));
+    next.forEach(button => button.addEventListener("click", () => select((active + 1) % panels.length)));
+    lineupButtons.forEach((button, index) => button.addEventListener("click", () => select(index)));
+    if (panels.length > 1) {
+      window.setInterval(() => {
+        if (!document.hidden && !section.querySelector(".spotlight:not([hidden]) .spotlight-navigation:hover") && !section.querySelector(".spotlight:not([hidden]) .spotlight-navigation:focus-within") && !reducedMotion.matches) {
+          select((active + 1) % panels.length);
+        }
+      }, 3750);
+    }
   }
 </script>
 
@@ -118,20 +123,24 @@ import { ArrowUpRight, Plus } from "lucide-react";
   summary { display: flex; align-items: center; justify-content: space-between; min-height: 44px; list-style: none; cursor: pointer; font-size: .82rem; }
   summary::-webkit-details-marker { display: none; }
   details[open] summary svg { rotate: 45deg; }
-  .spotlight-roster { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: clamp(6px, 1vw, 14px); margin-top: 14px; }
-  .spotlight-roster button { text-align: start; cursor: pointer; min-width: 0; color: #c7bec6; }
-  .spotlight-roster img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 11; object-fit: cover; object-position: center 25%; filter: saturate(.5); border-bottom: 2px solid transparent; }
-  .spotlight-roster button:is(:hover, [aria-selected="true"]) { color: white; }
-  .spotlight-roster button:is(:hover, [aria-selected="true"]) img { filter: none; }
-  .spotlight-roster button[aria-selected="true"] img { border-color: var(--color-tedx); }
-  .spotlight-roster span { display: block; padding-top: 5px; font-size: clamp(.66rem, 1.05vw, .85rem); line-height: 1.3; }
-  :is(.spotlight-roster, .spotlight)[hidden] { display: none; }
+  .speaker-lineup { display: flex; align-items: start; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+  .speaker-lineup-item { width: clamp(112px, 12vw, 160px); min-width: 0; color: #c7bec6; cursor: pointer; text-align: left; }
+  .speaker-lineup-item img { display: block; width: 100%; aspect-ratio: 16 / 11; object-fit: cover; object-position: center 25%; filter: saturate(.55); border-bottom: 2px solid transparent; }
+  .speaker-lineup-item:is(:hover, [aria-current="true"]) { color: white; }
+  .speaker-lineup-item:is(:hover, [aria-current="true"]) img { filter: none; }
+  .speaker-lineup-item[aria-current="true"] img { border-color: var(--color-tedx); }
+  .speaker-lineup-item span { display: block; padding-top: 5px; font-size: .8rem; line-height: 1.3; }
+  .lineup-notice { align-self: center; margin: 0 0 16px 10px; color: #aaa0a8; font: 400 .85rem/1.4 var(--font-body, sans-serif); letter-spacing: .01em; }
+  .spotlight-navigation { position: absolute; z-index: 2; right: 18px; bottom: 18px; display: flex; gap: 8px; }
+  .spotlight-navigation button { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid #ffffff88; border-radius: 50%; background: #110c11aa; color: white; cursor: pointer; }
+  .spotlight-navigation button:hover:not(:disabled) { background: var(--color-tedx); border-color: var(--color-tedx); }
+  .spotlight-navigation button:disabled { opacity: .35; cursor: default; }
+  .spotlight[hidden] { display: none; }
   :is(a, summary, button):focus-visible { outline: 2px solid white; outline-offset: 3px; }
   @media (max-width: 650px) {
     .spotlight { min-height: 0; }
     .spotlight-portrait { position: relative; inset: auto; aspect-ratio: 4 / 3; }
     .spotlight-portrait::after { background: linear-gradient(0deg, #110c11, transparent 29%); }
     .spotlight-copy { width: 100%; padding: 0 16px 9px; margin-top: -9px; }
-    .spotlight-roster { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 11px; }
   }
 </style>

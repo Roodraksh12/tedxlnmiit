@@ -22,6 +22,97 @@
   color: var(--color-tedx);
 }
 
+.current-partners-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 40px;
+}
+
+.current-partner-card {
+  width: 224px;
+  height: 224px;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  cursor: pointer;
+  perspective: 800px;
+}
+
+.current-partner-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  box-shadow: 0 12px 28px #0005;
+  transform-style: preserve-3d;
+  transition: transform .7s cubic-bezier(.2,.75,.2,1), box-shadow .7s ease;
+}
+
+.current-partner-card.is-flipped .current-partner-inner {
+  transform: rotateY(180deg);
+  box-shadow: 0 18px 36px #d3003b33;
+}
+
+.current-partner-card:focus-visible {
+  outline: 2px solid var(--color-tedx);
+  outline-offset: 4px;
+}
+
+.current-partner-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 20px;
+  border-radius: inherit;
+  backface-visibility: hidden;
+  background: #fff;
+  color: #171317;
+  text-align: center;
+}
+
+.current-partner-back { overflow: hidden; transform: rotateY(180deg); background: #1e151b; color: white; }
+.current-partner-back::before {
+  content: "";
+  position: absolute;
+  inset: -50%;
+  background: linear-gradient(110deg, transparent 42%, #ffffff24 50%, transparent 58%);
+  transform: translateX(-90%);
+  pointer-events: none;
+}
+.current-partner-card.is-flipped .current-partner-back::before {
+  animation: partner-light-sweep 1s .25s ease-out both;
+}
+@keyframes partner-light-sweep {
+  to { transform: translateX(90%); }
+}
+.current-partner-domain-label { color: #c9bfc6; font-size: .75rem; text-transform: uppercase; letter-spacing: .16em; }
+.current-partner-domain {
+  font-size: 1.2rem;
+  font-weight: 600;
+  opacity: .55;
+  transform: scale(.75);
+  transition: transform .85s cubic-bezier(.2,.8,.2,1), opacity .85s ease;
+}
+
+.current-partner-card.is-flipped .current-partner-domain {
+  opacity: 1;
+  transform: scale(1);
+  transition-delay: .25s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .current-partner-inner { transition: none; }
+  .current-partner-domain { transition: none; }
+  .current-partner-card.is-flipped .current-partner-back::before { animation: none; }
+}
+
 a.partner-tile:hover {
   border-color: var(--color-tedx);
 }

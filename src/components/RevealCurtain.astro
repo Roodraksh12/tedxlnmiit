@@ -63,7 +63,7 @@ const ticks = Array.from({ length: 24 }, (_, index) => index * 15);
     function finish() {
       stage!.remove();
       delete root.dataset.revealCurtain;
-      try { localStorage.setItem("tedx-theme-revealed", "1"); } catch {}
+      try { sessionStorage.setItem("tedx-curtain-seen", "1"); } catch {}
     }
 
     function open() {
@@ -90,8 +90,9 @@ const ticks = Array.from({ length: 24 }, (_, index) => index * 15);
       timer = window.setInterval(tick, 1000);
     } else if (root.hasAttribute("data-reveal-curtain") && stage.hasAttribute("data-reveal-replay")) {
       tick();
-      const tense = stage.querySelector("[data-reveal-tense]");
-      if (tense) tense.textContent = "The TEDxLNMIIT 2027 website was revealed on";
+      const heading = stage.querySelector(".reveal-title");
+      if (heading) heading.textContent = "Ideas worth showing up for.";
+      stage.querySelector(".reveal-date")?.setAttribute("hidden", "");
       stage.querySelector("[data-reveal-countdown]")?.setAttribute("hidden", "");
       setTimeout(open, 500);
     } else {

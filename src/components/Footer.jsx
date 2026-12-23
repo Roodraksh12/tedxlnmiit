@@ -34,7 +34,7 @@ const Footer = () => {
           </p>
 
           <p className="pt-2 text-sm text-gray-400">
-            2026 TEDxLNMIIT
+            2027 TEDxLNMIIT
           </p>
         </div>
 
@@ -87,10 +87,10 @@ const Footer = () => {
             </h3>
 
             <ul className="text-sm text-gray-300 space-y-1">
-              <li>Abdul Hadi Siddiqui — +91 81072 10700</li>
-              <li>Anshika Agrawal — +91 88262 56810</li>
-              <li>Parv Khandelwal — +91 83065 95368</li>
-              <li>Vihaan Malik — +91 84458 93879</li>
+              <li>Pranav Vashisth — +91 84456 81853</li>
+              <li>Samar Goyal — +91 73004 58010</li>
+              <li>Praneel Dev — +91 89553 52024</li>
+              <li>Vedha Sinkar — +91 95884 83298</li>
             </ul>
 
             <p className="text-sm text-gray-300 mt-3">

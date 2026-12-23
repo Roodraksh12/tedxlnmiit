@@ -23,7 +23,7 @@ import Ticket from './Ticket.jsx';
     <button type="button" data-close-registration aria-label="Close registration" autofocus>×</button>
   </header>
   <form id="lnmiit-registration" class="native-registration" method="dialog" hidden>
-    <p role="status">Preview only. Registration and payment collection are disabled.</p>
+    <p role="status">Preview only. Registration submission is disabled.</p>
     <fieldset>
       <legend>Attendee details</legend>
       <label>Full name <input name="name" autocomplete="name" required /></label>
@@ -37,7 +37,11 @@ import Ticket from './Ticket.jsx';
     <fieldset>
       <legend>Payment details</legend>
       <p>One pass · ₹499</p>
-      <label>Payment reference <input name="paymentReference" required /></label>
+      <div class="payment-link-field">
+        <span>Payment link</span>
+        <a href="https://payments.lnmiit.ac.in/participant/payment/tedxlnmiit-2026-t86hdx" target="_blank" rel="noopener noreferrer">https://payments.lnmiit.ac.in/participant/payment/tedxlnmiit-2026-t86hdx</a>
+      </div>
+      <label>UTR Number/Payment Reference <input name="paymentReference" required /></label>
       <label>Payment screenshot <input type="file" name="paymentScreenshot" accept="image/png,image/jpeg,image/webp" required /></label>
     </fieldset>
     <p>Questions? Email <a href="mailto:tedxlnmiit@lnmiit.ac.in">tedxlnmiit@lnmiit.ac.in</a>.</p>
@@ -50,19 +54,24 @@ import Ticket from './Ticket.jsx';
   <ul><li>Access to all talks &amp; storytelling sessions</li><li>Conversations with a community of change-makers</li><li>Curated meals &amp; refreshments</li><li>Attendee goodies &amp; your official TEDx badge</li></ul>
 </section>
 <style>
-.ticket-registration{position:fixed;inset:0;width:min(960px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:16px;border:1px solid #ffffff30;border-radius:14px;background:#141014;color:#f5f2eb}
+.ticket-registration{position:fixed;inset:0;width:min(1160px,calc(100% - 48px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:24px;border:1px solid #ffffff30;border-radius:14px;background:#141014;color:#f5f2eb;overflow-y:auto;overscroll-behavior:contain}
 .ticket-registration::backdrop{background:#000c}
-.ticket-registration header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.ticket-registration header{position:sticky;top:-24px;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-24px -24px 18px;padding:20px 24px;background:#141014;border-bottom:1px solid #ffffff20}
 .ticket-registration h2{font-size:clamp(1rem,3vw,1.7rem);margin:0}
 .ticket-registration button{min-width:44px;min-height:44px;font-size:24px;cursor:pointer}
 .ticket-registration [hidden]{display:none!important}
-.native-registration{display:grid;gap:16px}
-.native-registration fieldset{display:grid;gap:12px;border:1px solid #ffffff30;padding:16px;border-radius:8px}
+.native-registration{display:grid;gap:18px}
+.native-registration fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;min-width:0;border:1px solid #ffffff30;padding:18px 24px;border-radius:8px}
+.native-registration fieldset>p{grid-column:1/-1}
 .native-registration legend{padding-inline:6px;font-weight:700}
-.native-registration label{display:grid;gap:5px}
+.native-registration label{display:grid;gap:5px;min-width:0}
+.payment-link-field{grid-column:1/-1;display:grid;gap:5px;min-width:0}
+.payment-link-field a{display:block;padding:10px;min-height:44px;background:#211a20;color:#92baff;border:1px solid #ffffff45;border-radius:6px;text-decoration:underline;overflow-wrap:anywhere}
+.payment-link-field a:focus-visible{outline:2px solid white;outline-offset:2px}
 .native-registration input,.native-registration select{width:100%;padding:10px;background:#211a20;color:#fff;border:1px solid #ffffff45;border-radius:6px}
 .native-registration .native-submit{font-size:1rem;color:#c7bfc7;border:1px solid #ffffff30;border-radius:8px;cursor:default}
 .ticket-registration iframe{display:block;width:100%;height:min(76dvh,1000px);border:0;border-radius:8px;background:#fff}
+@media(max-width:600px){.ticket-registration{width:calc(100% - 16px);max-height:calc(100dvh - 16px);padding:12px}.ticket-registration header{top:-12px;margin:-12px -12px 12px;padding:12px}.native-registration{gap:12px}.native-registration fieldset{grid-template-columns:1fr;gap:12px;padding:12px}}
 .ticket-invite { --nav-space:var(--site-header-height); --stage-height:calc(100svh - var(--nav-space)); position:relative; width:100%; isolation:isolate; color:#f5f2eb; }
 .ticket-invite-stage { position:relative; display:flex; align-items:center; justify-content:center; min-height:620px; padding:60px 24px; overflow:clip; }
 .ticket-destination { position:absolute; top:0; left:0; width:1px; height:1px; scroll-margin-top:var(--nav-space); }
@@ -96,6 +105,7 @@ import Ticket from './Ticket.jsx';
 .ticket-inclusions li { padding:15px 0; border-bottom:1px solid #ffffff20; color:#c7c0c3; font-size:13px; }
 .ticket-inclusions li::before { content:'↗'; color:var(--color-tedx); margin-right:14px; }
 @media(max-width:700px) {
+  .ticket-reveal { overflow-x:auto; overscroll-behavior-inline:contain; }
   .ticket-invite { --stage-height:calc(100svh - var(--nav-space) - var(--site-bottom-nav-space, 0px)); }
   .is-scroll-invite { height:auto; }
   .is-scroll-invite::after { content:""; display:block; height:125svh; pointer-events:none; }
@@ -128,7 +138,7 @@ if (registration && form && title && nativeForm) {
       nativeForm.hidden = !isNative;
       form.hidden = isNative;
       if (source && form.getAttribute('src') !== source) form.src = source;
-      const category = button.textContent?.trim();
+      const category = button.getAttribute('aria-label')?.replace(/^Register as /, '') || button.textContent?.trim();
       title.textContent = `Ticket registration · ${category}`;
       form.title = `TEDxLNMIIT registration for ${category}`;
       registration.showModal();
