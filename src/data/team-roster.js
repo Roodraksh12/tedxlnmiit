@@ -1,7 +1,7 @@
 import { faculty } from './faculty.js';
 
 export function rosterPortrait(image) {
-  return '/team/portraits/' + image.split('/').pop().replace(/\.[^.]+$/, '.webp');
+  return '/team/portraits/' + image.split('/').pop().replace(/\.[^.]+$/, '.webp') + '?v=cutout';
 }
 
 const members = (role, names) => names.map(name => ({ name, role: [role] }));
