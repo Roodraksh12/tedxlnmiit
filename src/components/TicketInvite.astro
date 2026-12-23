@@ -22,32 +22,28 @@ import Ticket from './Ticket.jsx';
     <h2 id="ticket-registration-title">Ticket registration</h2>
     <button type="button" data-close-registration aria-label="Close registration" autofocus>×</button>
   </header>
-  <form id="lnmiit-registration" class="native-registration" method="dialog" hidden>
+  <form id="native-registration" class="native-registration" method="dialog">
     <p role="status">Preview only. Registration submission is disabled.</p>
     <fieldset>
       <legend>Attendee details</legend>
       <label>Full name <input name="name" autocomplete="name" required /></label>
-      <label>LNMIIT email <input type="email" name="email" autocomplete="email" required /></label>
+      <label><span data-registration-email-label>Email address</span> <input type="email" name="email" autocomplete="email" required /></label>
       <label>Phone number <input type="tel" name="phone" autocomplete="tel" required /></label>
-      <label>Attendee type
+      <label data-lnmiit-only hidden>Attendee type
         <select name="attendeeType" required><option value="">Select your role</option><option>Student</option><option>Staff</option></select>
       </label>
-      <label>Roll number or staff ID <input name="instituteId" required /></label>
+      <label data-lnmiit-only hidden>Roll number or staff ID <input name="instituteId" required /></label>
     </fieldset>
     <fieldset>
       <legend>Payment details</legend>
       <p>One pass · ₹499</p>
-      <div class="payment-link-field">
-        <span>Payment link</span>
-        <a href="https://payments.lnmiit.ac.in/participant/payment/tedxlnmiit-2026-t86hdx" target="_blank" rel="noopener noreferrer">https://payments.lnmiit.ac.in/participant/payment/tedxlnmiit-2026-t86hdx</a>
-      </div>
+      <a class="registration-pay" href="https://payments.lnmiit.ac.in/participant/payment/tedxlnmiit-2026-t86hdx" target="_blank" rel="noopener noreferrer">Pay now</a>
       <label>UTR Number/Payment Reference <input name="paymentReference" required /></label>
       <label>Payment screenshot <input type="file" name="paymentScreenshot" accept="image/png,image/jpeg,image/webp" required /></label>
     </fieldset>
     <p>Questions? Email <a href="mailto:tedxlnmiit@lnmiit.ac.in">tedxlnmiit@lnmiit.ac.in</a>.</p>
     <button class="native-submit" type="submit" disabled>Submit registration</button>
   </form>
-  <iframe hidden title="TEDxLNMIIT ticket registration" width="760" height="1000" referrerpolicy="strict-origin-when-cross-origin"></iframe>
 </dialog>
 <section class="ticket-inclusions" aria-labelledby="ticket-inclusions-title">
   <div><p class="ticket-eyebrow">MORE THAN A SEAT</p><h2 id="ticket-inclusions-title">Come for the talks.<br />Leave with a new perspective.</h2></div>
@@ -65,12 +61,11 @@ import Ticket from './Ticket.jsx';
 .native-registration fieldset>p{grid-column:1/-1}
 .native-registration legend{padding-inline:6px;font-weight:700}
 .native-registration label{display:grid;gap:5px;min-width:0}
-.payment-link-field{grid-column:1/-1;display:grid;gap:5px;min-width:0}
-.payment-link-field a{display:block;padding:10px;min-height:44px;background:#211a20;color:#92baff;border:1px solid #ffffff45;border-radius:6px;text-decoration:underline;overflow-wrap:anywhere}
-.payment-link-field a:focus-visible{outline:2px solid white;outline-offset:2px}
+.registration-pay{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;min-height:44px;padding:8px 22px;border-radius:6px;background:var(--color-tedx);color:#fff;font-weight:700}
+.registration-pay:hover{background:#c90023}
+.registration-pay:focus-visible{outline:2px solid white;outline-offset:3px}
 .native-registration input,.native-registration select{width:100%;padding:10px;background:#211a20;color:#fff;border:1px solid #ffffff45;border-radius:6px}
 .native-registration .native-submit{font-size:1rem;color:#c7bfc7;border:1px solid #ffffff30;border-radius:8px;cursor:default}
-.ticket-registration iframe{display:block;width:100%;height:min(76dvh,1000px);border:0;border-radius:8px;background:#fff}
 @media(max-width:600px){.ticket-registration{width:calc(100% - 16px);max-height:calc(100dvh - 16px);padding:12px}.ticket-registration header{top:-12px;margin:-12px -12px 12px;padding:12px}.native-registration{gap:12px}.native-registration fieldset{grid-template-columns:1fr;gap:12px;padding:12px}}
 .ticket-invite { --nav-space:var(--site-header-height); --stage-height:calc(100svh - var(--nav-space)); position:relative; width:100%; isolation:isolate; color:#f5f2eb; }
 .ticket-invite-stage { position:relative; display:flex; align-items:center; justify-content:center; min-height:620px; padding:60px 24px; overflow:clip; }
@@ -119,12 +114,14 @@ import Ticket from './Ticket.jsx';
 import '../scripts/ticket-invite';
 
 const registration = document.querySelector<HTMLDialogElement>('#ticket-registration');
-const form = registration?.querySelector('iframe');
 const title = registration?.querySelector('h2');
-const nativeForm = registration?.querySelector<HTMLFormElement>('#lnmiit-registration');
-const choices = document.querySelectorAll<HTMLButtonElement>('[data-registration-src], [data-registration-native]');
+const nativeForm = registration?.querySelector<HTMLFormElement>('#native-registration');
+const choices = document.querySelectorAll<HTMLButtonElement>('[data-registration-native]');
 
-if (registration && form && title && nativeForm) {
+if (registration && title && nativeForm) {
+  const emailLabel = nativeForm.querySelector('[data-registration-email-label]');
+  const instituteFields = nativeForm.querySelectorAll<HTMLElement>('[data-lnmiit-only]');
+  let audience: string | undefined;
   nativeForm.addEventListener('submit', event => event.preventDefault());
   registration.querySelector('[data-close-registration]')?.addEventListener('click', () => registration.close());
   registration.addEventListener('close', () => {
@@ -132,14 +129,19 @@ if (registration && form && title && nativeForm) {
   });
   for (const button of choices) {
     button.addEventListener('click', () => {
-      const source = button.dataset.registrationSrc;
-      const isNative = button.hasAttribute('data-registration-native');
-      nativeForm.hidden = !isNative;
-      form.hidden = isNative;
-      if (source && form.getAttribute('src') !== source) form.src = source;
+      const nextAudience = button.dataset.registrationNative;
+      if (audience !== nextAudience) nativeForm.reset();
+      audience = nextAudience;
+      const isLnmiit = audience === 'lnmiit';
+      if (emailLabel) emailLabel.textContent = isLnmiit ? 'LNMIIT email' : 'Email address';
+      for (const field of instituteFields) {
+        field.hidden = !isLnmiit;
+        const control = field.querySelector<HTMLInputElement | HTMLSelectElement>('input, select');
+        if (control) control.disabled = !isLnmiit;
+      }
       const category = button.getAttribute('aria-label')?.replace(/^Register as /, '') || button.textContent?.trim();
       title.textContent = `Ticket registration · ${category}`;
-      form.title = `TEDxLNMIIT registration for ${category}`;
+      registration.scrollTop = 0;
       registration.showModal();
       for (const choice of choices) choice.setAttribute('aria-expanded', String(choice === button));
     });

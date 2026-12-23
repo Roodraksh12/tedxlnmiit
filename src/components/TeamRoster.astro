@@ -467,8 +467,8 @@ const { name, image, linkedin } = faculty[0];
     .team-roster { height: auto; min-height: 0; grid-template-rows: auto auto; }
     .team-roster-panel,
     .team-roster-panel[data-dense] {
-      grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto auto;
+      grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+      grid-template-rows: auto;
       container-type: normal;
     }
     .team-roster-lists { max-height: none; overflow: visible; }
@@ -480,11 +480,11 @@ const { name, image, linkedin } = faculty[0];
     }
     .team-roster-list[data-dense] .team-roster-member-name { font-size: clamp(.94rem, 4vw, 1.25rem); }
     .team-roster-list[data-dense] .team-roster-member-role { font-size: clamp(.7rem, 1.05vw, .88rem); }
-    .team-roster-feature { container-type: normal; }
+    .team-roster-feature { container-type: normal; min-width: 0; }
     .team-roster-picture, .team-roster-navigation {
       width: min(100%, 320px);
       margin-inline: auto;
     }
-    .team-roster-portrait { aspect-ratio: 4 / 3; }
+    .team-roster-portrait { aspect-ratio: 4 / 5; }
   }
 </style>
