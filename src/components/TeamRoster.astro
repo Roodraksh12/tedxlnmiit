@@ -155,9 +155,9 @@ const { name, image, linkedin } = faculty[0];
       portrait.replaceChildren(layer);
       if (!reducedMotion.matches) {
         layer.animate([
-          { clipPath: "inset(0 0 18% 0)", opacity: .6 },
-          { clipPath: "inset(0)", opacity: 1 },
-        ], { duration: 210, easing: easeOut });
+          { clipPath: "inset(0 0 100% 0)" },
+          { clipPath: "inset(0 0 0 0)" },
+        ], { duration: 360, easing: easeOut });
       }
     }
 
@@ -206,8 +206,10 @@ const { name, image, linkedin } = faculty[0];
       const name = rows[index].querySelector(".team-roster-member-name");
       if (name && !reducedMotion.matches) {
         name.getAnimations().forEach(animation => animation.cancel());
-        name.animate([{ opacity: .68, translate: "0 3px" }, { opacity: 1, translate: "0 0" }],
-          { duration: 170, easing: easeOut });
+        name.animate([
+          { clipPath: "inset(40% 0 0 0)", translate: "0 6px", opacity: .65 },
+          { clipPath: "inset(0 0 0 0)", translate: "0 0", opacity: 1 },
+        ], { duration: 260, easing: easeOut });
       }
     }
 
