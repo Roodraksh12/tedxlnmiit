@@ -6,42 +6,49 @@ export const speakerEditions = [
     "speakers": [
       {
         "name": "Paritosh Anand",
+        "youtube": "https://www.youtube.com/watch?v=q-E6-NcV350",
         "description": "Paritosh Anand is the founder of We Smile Media, a storytelling and content company he has scaled to global reach. He has delivered 100+ keynotes across India, including four TEDx talks and a Josh Talk, and has built a creator presence of over 1.2 million followers who look to him for inspiration on digital storytelling and entrepreneurship. A winner of the IIT Bombay Best Creator Award and a regular feature across national media, Paritosh's journey from self-described introvert to global creator and entrepreneur is a story of conviction, consistency, and creative courage.",
         "image": "/images/paritosh.webp",
         "instagram": "https://www.instagram.com/iamparitoshanand?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="
       },
       {
         "name": "Arihant Jain",
+        "youtube": "https://www.youtube.com/watch?v=DOrZlEDDXq8",
         "description": "Arihant Jain is the co-founder of Conscious Mithaiwalla, a venture redefining Indian mithai through a wellness-first approach, and has successfully scaled MIY Bistro into profitable multi-store operations. Armed with a Global MBA from SP Jain School of Global Management, he brings a sharp growth mindset to everything he builds. His work was recognized with the Phygital Retail Convention Award 2025, and he is actively building towards national and global health-conscious markets.",
         "image": "/images/future.webp",
         "instagram": "https://www.instagram.com/consciousmitthaiwalla?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw=="
       },
       {
         "name": "Sangeet Kumar",
+        "youtube": "https://www.youtube.com/watch?v=feSIyzk7upk",
         "description": "Sangeet Kumar is the co-founder of Addverb Technologies, a company he has grown into a global automation leader. Under his leadership, Addverb secured a USD 132 million strategic investment from Reliance Industries and built one of the world's largest mobile-robot manufacturing facilities. He has delivered automation at scale for global enterprise brands, with a remarkable journey that took him from the factory floor to the forefront of global leadership in industrial robotics and automation.",
         "image": "/images/addverb.webp",
         "linkedin": "https://www.linkedin.com/in/sangeetsingh-addverb?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app"
       },
       {
         "name": "Mehek Malhotra",
+        "youtube": "https://www.youtube.com/watch?v=MIAAYKFRi7U",
         "description": "Mehek Malhotra is the founder of Giggling Monkey, a Mumbai-based graphic design studio she established in 2017. She is a Forbes 30 Under 30 India honoree, a 25 Under 25 awardee, and has been recognized on Rolling Stone's Power 25 list. A NIFT Mumbai Best Graduation Project winner and multiple-time TEDx speaker on creativity and design, Mehek has built a reputation as one of India's most dynamic and celebrated young creative entrepreneurs.",
         "image": "/images/giggling.webp",
         "instagram": "https://www.instagram.com/giggling_monkey?igsh=MW80d3I2dnBtYXJoZw=="
       },
       {
         "name": "Samta Sudiksha",
+        "youtube": "https://www.youtube.com/watch?v=Qn4zPThcZu4",
         "description": "Samta Sudiksha is an actress whose breakout role in the critically appreciated film All India Rank (2023) earned her a place on the international festival circuit. She went on to feature in Netflix's Bhakshak (2024) alongside Bhumi Pednekar, and made her film debut in Good Luck Jerry (2022). Beyond the screen, she is a TEDx speaker who has shared her journey from Patna to Mumbai, and is known for balancing her professional qualifications with a rapidly growing career in cinema.",
         "image": "/images/samtaa.webp",
         "instagram": "https://www.instagram.com/samta_sudiksha?igsh=eXNjMTUzbjhsdGJy"
       },
       {
         "name": "Mehtab Ali Niazi",
+        "youtube": "https://www.youtube.com/watch?v=V2hshemQa4A",
         "description": "Mehtab Ali Niazi is a celebrated sitarist and a Grade \"A\" All India Radio artist who has performed at leading national and international music festivals. He is a Lokmat Sur Jyotsna National Music Award winner, a three-time Shanmukhananda Fellowship Award recipient, and has been honored as one of India Today's Next 100 Achievers. His artistry bridges classical tradition with a contemporary reach, earning him recognition as one of India's most distinguished young classical musicians.",
         "image": "/images/mehtab.webp",
         "instagram": "https://www.instagram.com/mehtabaliniazi?igsh=ejVjcGpjeWQ1cWYy"
       },
       {
         "name": "Aishwarya Sridhar",
+        "youtube": "https://www.youtube.com/watch?v=wSsCPBdTY4s",
         "description": "Aishwarya Sridhar is a trailblazing conservation storyteller and the first Indian woman to receive an award at the prestigious Wildlife Photographer of the Year. She is a recipient of the Princess Diana Award and the youngest-ever Sanctuary Asia Young Naturalist Awardee. Her internationally acclaimed films have gone beyond recognition, directly influencing environmental protection efforts, making her one of the most impactful voices in wildlife conservation today.",
         "image": "/images/aishwarya.webp",
         "instagram": "https://www.instagram.com/chikoo_wild?igsh=MWk0MnF3dHIzbWlraw=="
