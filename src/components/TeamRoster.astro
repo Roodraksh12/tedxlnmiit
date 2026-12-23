@@ -151,6 +151,16 @@ const { name, image, linkedin } = faculty[0];
     let portraitRequest = 0;
     let listMotion: Animation | undefined;
 
+    function showPortrait(layer: HTMLElement) {
+      portrait.replaceChildren(layer);
+      if (!reducedMotion.matches) {
+        layer.animate([
+          { clipPath: "inset(0 0 18% 0)", opacity: .6 },
+          { clipPath: "inset(0)", opacity: 1 },
+        ], { duration: 210, easing: easeOut });
+      }
+    }
+
     function selectRow(index: number, force = false) {
       if (selectedRow === index && !force) return;
       selectedRow = index;
@@ -176,13 +186,13 @@ const { name, image, linkedin } = faculty[0];
         const present = () => {
           if (request !== portraitRequest) return;
           next.replaceChildren(photo);
-          portrait.replaceChildren(next);
+          showPortrait(next);
         };
         if (source.complete && source.naturalWidth) present();
         else void decodePortrait(member.image).then(present, () => {
           if (request !== portraitRequest) return;
           portrait.setAttribute("aria-label", `Portrait unavailable for ${member.name}`);
-          portrait.replaceChildren(next);
+          showPortrait(next);
         });
       } else {
         const tone = (displayedTab + index) % 4;
@@ -190,9 +200,15 @@ const { name, image, linkedin } = faculty[0];
         next.dataset.tone = String(portraitTone);
         portrait.setAttribute("aria-label", "Portrait unavailable for " + rows[index].getAttribute("aria-label"));
         profile.hidden = true;
-        portrait.replaceChildren(next);
+        showPortrait(next);
       }
 
+      const name = rows[index].querySelector(".team-roster-member-name");
+      if (name && !reducedMotion.matches) {
+        name.getAnimations().forEach(animation => animation.cancel());
+        name.animate([{ opacity: .68, translate: "0 3px" }, { opacity: 1, translate: "0 0" }],
+          { duration: 170, easing: easeOut });
+      }
     }
 
     function selectTab(index: number) {
