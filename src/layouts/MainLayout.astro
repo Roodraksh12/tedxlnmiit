@@ -36,7 +36,7 @@ const { title = "Default Title", description = "Default Description", showFooter
           return;
         }
         let seen = false;
-        try { seen = localStorage.getItem('tedx-theme-revealed') === '1'; } catch {}
+        try { seen = sessionStorage.getItem('tedx-curtain-seen') === '1'; } catch {}
         if (location.pathname === '/' && !location.hash && !seen && mode !== 'open' &&
             !matchMedia('(prefers-reduced-motion: reduce)').matches) root.dataset.revealCurtain = '';
       })();
