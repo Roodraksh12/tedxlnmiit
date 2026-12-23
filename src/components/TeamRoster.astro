@@ -463,41 +463,28 @@ const { name, image, linkedin } = faculty[0];
     .team-roster-member-role span + span::before { content: "·"; margin-right: 5px; }
   }
 
-  @media (max-width: 720px) and (min-height: 680px) {
-    .team-roster-lists { max-height: 26dvh; }
-    .team-roster-panel {
+  @media (max-width: 720px) {
+    .team-roster { height: auto; min-height: 0; grid-template-rows: auto auto; }
+    .team-roster-panel,
+    .team-roster-panel[data-dense] {
       grid-template-columns: minmax(0, 1fr);
-      grid-template-rows: auto minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      container-type: normal;
     }
+    .team-roster-lists { max-height: none; overflow: visible; }
+    .team-roster-list[data-dense] .team-roster-row {
+      min-height: 44px;
+      grid-template-columns: 16px minmax(0, 1fr);
+      gap: 3px 8px;
+      padding-block: 8px;
+    }
+    .team-roster-list[data-dense] .team-roster-member-name { font-size: clamp(.94rem, 4vw, 1.25rem); }
+    .team-roster-list[data-dense] .team-roster-member-role { font-size: clamp(.7rem, 1.05vw, .88rem); }
+    .team-roster-feature { container-type: normal; }
     .team-roster-picture, .team-roster-navigation {
-      width: min(100%, calc((100cqh - 50px) * 4 / 3));
+      width: min(100%, 320px);
       margin-inline: auto;
     }
     .team-roster-portrait { aspect-ratio: 4 / 3; }
-  }
-
-  @media (max-width: 720px) and (max-height: 640px) {
-    .team-roster:has(.team-roster-panel[data-dense]) { gap: 10px; }
-  }
-  @media (max-width: 720px) {
-    .team-roster-panel[data-dense] {
-      grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
-      grid-template-rows: minmax(0, 1fr);
-    }
-    .team-roster-panel[data-dense] .team-roster-portrait { aspect-ratio: 4 / 5; }
-    .team-roster-list[data-dense] .team-roster-row {
-      grid-template-columns: 12px minmax(0, 1fr);
-      gap: 0 4px;
-      padding-block: 1px;
-    }
-    .team-roster-list[data-dense] .team-roster-arrow { width: 12px; }
-    .team-roster-list[data-dense] .team-roster-member-name {
-      font-size: clamp(.69rem, 3.2vw, .94rem);
-    }
-    .team-roster-list[data-dense] .team-roster-member-role { font-size: .61rem; }
-  }
-  @media (max-width: 360px) and (max-height: 640px) {
-    .team-roster-list[data-dense] .team-roster-member .team-roster-arrow { grid-row: auto; }
-    .team-roster-list[data-dense] .team-roster-member-role { display: none; }
   }
 </style>
