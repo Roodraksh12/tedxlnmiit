@@ -9,7 +9,7 @@ export const faculty = [
   {
     name: "Dr. Payel Pal",
     role: ["Faculty Mentor"],
-    image: "/team/mentor2.webp",
+    image: "/images/payel-pal-tedx.png",
     linkedin: "https://www.linkedin.com/in/dr-payel-pal-89593413/",
   },
 ];
