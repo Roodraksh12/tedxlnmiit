@@ -1,5 +1,9 @@
 import { faculty } from './faculty.js';
 
+export function rosterPortrait(image) {
+  return '/team/portraits/' + image.split('/').pop().replace(/\.[^.]+$/, '.webp');
+}
+
 const members = (role, names) => names.map(name => ({ name, role: [role] }));
 
 export const teamGroups = {
