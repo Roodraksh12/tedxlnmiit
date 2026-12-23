@@ -2,7 +2,7 @@ export const faculty = [
   {
     name: "Dr. Narendra Kumar",
     role: ["Faculty Mentor", "Licensee"],
-    image: "/team/narendra.webp",
+    image: "/images/narendra-kumar-tedx.png",
     linkedin:
       "https://www.linkedin.com/in/narendra-kumar-38692065?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app",
   },
