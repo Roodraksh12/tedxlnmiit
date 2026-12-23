@@ -15,7 +15,7 @@ export const teamGroups = {
     { name: 'Vedha Sinkar', role: ['Organizer'], image: '/images/vedha-sinkar.png' },
   ],
   Heads: [
-    { name: 'Roodraksh Agarwal', role: ['Website Development Head'], image: '/images/roodraksh-agarwal.png' },
+    { name: 'Roodraksh Agrawal', role: ['Website Development Head'], image: '/images/roodraksh-agarwal.png' },
     { name: 'Kavya Jethani', role: ['Sponsorship Head'], image: '/images/kavya-jethani.png' },
     { name: 'Manan Vaish', role: ['Sponsorship Head'], image: '/images/manan-vaish.png' },
     { name: 'Somik Jain', role: ['Creative Head'], image: '/images/somik-jain.png' },
