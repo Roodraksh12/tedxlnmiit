@@ -133,16 +133,19 @@ export const speakerEditions = [
       {
         "name": "Tejas Patil",
         "image": "/images/tejas-patil.webp",
+        "youtube": "https://www.youtube.com/watch?v=YJPAISrsU6w",
         "description": "Tejas Patil is a prominent figure in the tech world, celebrated for his insightful content creation and social media strategy. With hands-on expertise in PCs and smartphones, his authentic reviews are highly respected. Patil's influence extends to shaping digital strategies, earning him a nomination for Best Tech Influencer of the Year 2023 by Exhibit Magazine."
       },
       {
         "name": "Sakshi Mandhyan",
         "image": "/images/sakshi-mandhyan.webp",
+        "youtube": "https://www.youtube.com/watch?v=QmHOBNJVP24",
         "description": "Sakshi Mandhyan is an esteemed Psychologist, Speaker, and Happiness Coach with over a decade of experience. Certified in Neuro Linguistic Programming (NLP) and Rational Emotive Behavior Therapy (REBT), she has been honored as one of the \"51 MOST FABULOUS GLOBAL HAPPINESS LEADERS\" by the World HRD Congress. With a background in prominent healthcare institutions like Max Healthcare and Fortis Health group, she founded Mandhyan Care to advocate for positive mental health and emotional well-being."
       },
       {
         "name": "Palakh Khanna",
         "image": "/images/palakh-khanna.webp",
+        "youtube": "https://www.youtube.com/watch?v=FunoeJDbLhs",
         "description": "Palakh Khanna, a trailblazing entrepreneur and esteemed speaker, is a beacon of innovation and inspiration. Recognized as one of Asia's 100 Women Power Leaders in 2023, her journey with Break.The.Ice is a testament to her unique insights and remarkable achievements. As the Founder and CEO, Palakh's transformative leadership is celebrated, infusing every endeavor with fresh perspectives and extraordinary results. Her contributions exemplify excellence and serve as a guiding light for aspiring leaders everywhere."
       },
       {
