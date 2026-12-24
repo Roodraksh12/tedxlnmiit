@@ -16,11 +16,16 @@
   padding-block: clamp(20px, 6svh, 68px);
 }
 
+.north-lockup {
+  position: relative;
+  width: min(3.1em, 100%);
+  font: 400 clamp(4.25rem, 8vw, 6rem)/.84 var(--font-bebas);
+}
+
 .north-copy h1 {
   margin: 0;
-  width: max-content;
-  max-width: 100%;
-  font: 400 clamp(4.25rem, 8vw, 6rem)/.84 var(--font-bebas);
+  width: 100%;
+  font: inherit;
   letter-spacing: -.015em;
 }
 
@@ -35,8 +40,7 @@
 
 .north-title-logo {
   display: block;
-  width: 3.1em;
-  max-width: 100%;
+  width: 100%;
   height: auto;
 }
 
@@ -55,8 +59,6 @@
   position: relative;
   z-index: 1;
 }
-
-.north-lockup { position: relative; width: fit-content; max-width: 100%; }
 
 .north-hero.is-assembling .north-lockup {
   transform: translate3d(
@@ -410,7 +412,7 @@
 
 @media (min-width: 701px) and (max-height: 780px) {
   .north-compass { width: min(100%, 540px, calc(var(--north-stage-height) * .66)); }
-  .north-copy h1 { font-size: clamp(3.4rem, 11svh, 6rem); }
+  .north-lockup { font-size: clamp(3.4rem, 11svh, 6rem); }
   .north-intro { bottom: clamp(36px, 8svh, 62px); }
   .north-statement { margin-top: 16px; }
   .north-event, .north-actions { margin-top: 12px; }
@@ -441,7 +443,7 @@
   .north-compass {
     width: min(100%, 250px, 30svh);
   }
-  .north-copy h1 { font-size: clamp(3.1rem, 13.5vw, 4.6rem); }
+  .north-lockup { font-size: clamp(3.1rem, 13.5vw, 4.6rem); }
   .north-piece--crown { --piece-y: -31%; --piece-angle: -10deg; }
   .north-piece--west { --piece-x: -34%; --piece-angle: -13deg; }
   .north-piece--east { --piece-x: 34%; --piece-angle: 13deg; }
@@ -470,7 +472,7 @@
     padding-block: 18px 12px;
   }
 
-  .north-copy h1 {
+  .north-lockup {
     font-size: clamp(3rem, 13.5vw, 3.6rem);
   }
 
