@@ -60,8 +60,8 @@ export default function LandingPage() {
           <div className="north-intro">
             <p className="north-intro-event">
               <time dateTime="2027-01-10">10 January 2027</time>
+              <span>LNMIIT, Jaipur</span>
             </p>
-            <p className="north-intro-venue">LNMIIT, Jaipur</p>
           </div>
           <span className="north-scroll-cue" aria-hidden="true"><ArrowDown size={19} /></span>
           <canvas className="north-petals" data-north-petals aria-hidden="true" />
