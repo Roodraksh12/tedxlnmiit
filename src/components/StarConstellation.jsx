@@ -25,9 +25,13 @@ export default function StarConstellation() {
     function wake() { if (!frame && !document.hidden) frame = requestAnimationFrame(draw); }
     function resize() {
       const rect = canvas.getBoundingClientRect();
+      const nextInteractive = document.documentElement.dataset.motion === 'full';
+      const nextRatio = Math.min(devicePixelRatio || 1, nextInteractive ? 1.5 : 1,
+        Math.sqrt(3_000_000 / Math.max(1, rect.width * rect.height)));
+      if (width === rect.width && height === rect.height && ratio === nextRatio && interactive === nextInteractive) return;
       width = rect.width; height = rect.height;
-      interactive = document.documentElement.dataset.motion === 'full';
-      ratio = Math.min(devicePixelRatio || 1, interactive ? 1.5 : 1);
+      interactive = nextInteractive;
+      ratio = nextRatio;
       canvas.width = cache.width = Math.round(width * ratio);
       canvas.height = cache.height = Math.round(height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0); base.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -95,7 +99,7 @@ export default function StarConstellation() {
       if (moving && interactive) wake();
     }
     function locate(event) {
-      if (!interactive || document.hidden || performance.now() < pausedUntil) return;
+      if (!interactive || event.pointerType === 'touch' || document.hidden || performance.now() < pausedUntil) return;
       pointer = { x: event.clientX, y: event.clientY }; dirty = true; wake();
     }
     function press(event) { locate(event); if (pointer && interactive) { pulse = { ...pointer, start: performance.now() }; wake(); } }

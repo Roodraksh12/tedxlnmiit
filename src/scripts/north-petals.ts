@@ -16,6 +16,8 @@ export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading
   let width = 0;
   let height = 0;
   let compact = false;
+  let light = false;
+  let painted = false;
   let typography: { weight: string; size: number; family: string; spacing: number; color: string; height: number }[] = [];
   let seed = 2143;
   const random = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296);
@@ -66,19 +68,27 @@ export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading
 
   function makePetals(geometry: ReturnType<typeof lines>) {
     drawText(geometry);
-    const pixels = ink!.getImageData(0, 0, canvas.width, canvas.height).data;
+    const masks = geometry.map(line => {
+      const x = Math.max(0, Math.floor(line.x * dpr));
+      const y = Math.max(0, Math.floor(line.y * dpr));
+      const w = Math.min(canvas.width, Math.ceil((line.x + line.width) * dpr)) - x;
+      const h = Math.min(canvas.height, Math.ceil((line.y + line.height) * dpr)) - y;
+      return w > 0 && h > 0 ? { x, y, w, h, pixels: ink!.getImageData(x, y, w, h).data } : null;
+    });
     const petals = [];
     seed = 2143;
-    const count = compact ? 96 : 185;
+    const count = light ? 64 : compact ? 96 : 185;
     for (let attempts = 0; attempts < count * 18 && petals.length < count; attempts++) {
       const index = Math.floor(random() * geometry.length);
       const line = geometry[index];
       const u = random();
       const v = random();
-      const px = Math.floor((line.x + line.width * u) * dpr);
-      const py = Math.floor((line.y + line.height * v) * dpr);
-      if (px < 0 || py < 0 || px >= canvas.width || py >= canvas.height ||
-          pixels[(py * canvas.width + px) * 4 + 3] < 125) continue;
+      const mask = masks[index];
+      if (!mask) continue;
+      const px = Math.floor((line.x + line.width * u) * dpr) - mask.x;
+      const py = Math.floor((line.y + line.height * v) * dpr) - mask.y;
+      if (px < 0 || py < 0 || px >= mask.w || py >= mask.h ||
+          mask.pixels[(py * mask.w + px) * 4 + 3] < 125) continue;
       petals.push({
         index, u, v, birth: .105 + .23 * u + random() * .045 + index * .022,
         vx: -.36 + random() * 1.45, vy: (random() - .60) * .44, wave: .8 + random() * 2.1,
@@ -94,7 +104,10 @@ export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading
 
   function resize() {
     compact = matchMedia("(max-width: 700px)").matches;
-    const resolution = compact ? 1 : Math.min(devicePixelRatio || 1, 1.5);
+    const nextLight = document.documentElement.dataset.motion === "light";
+    if (nextLight !== light) petals = [];
+    light = nextLight;
+    const resolution = light || compact ? 1 : Math.min(devicePixelRatio || 1, 1.5);
     typography = spans.map(span => {
       const style = getComputedStyle(span);
       return {
@@ -116,7 +129,8 @@ export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading
   }
 
   function paint(progress: number) {
-    ctx.clearRect(0, 0, width, height);
+    if (painted) ctx.clearRect(0, 0, width, height);
+    painted = false;
     const returnStart = compact ? .65 : .70;
     const returnEnd = compact ? .95 : .97;
     const amount = ease(progress, .10, compact ? .39 : .42) * (1 - ease(progress, returnStart, returnEnd));
@@ -128,6 +142,7 @@ export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading
     const geometry = lines();
     if (!petals.length) petals = makePetals(geometry);
     if (!petals.length) return;
+    painted = true;
     const blend = ease(amount, .005, .17);
     hero.style.setProperty("--north-title-opacity", String(1 - blend));
     if (amount < .999) {

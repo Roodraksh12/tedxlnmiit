@@ -1,7 +1,6 @@
 
 
 @import "tailwindcss";
-@import "@fortawesome/fontawesome-free/css/all.min.css";
 
 :root {
   --site-background: #070609;
@@ -33,21 +32,18 @@ html {
 @media (min-width: 1200px) { html { scrollbar-gutter: stable; } }
 
 .site-page { padding-top: var(--site-header-height); }
-
-/* Theme reveal (src/data/reveal.js): theme content waits behind the curtain until the reveal. */
-/* While locked the whole site waits behind the curtain: only the stage is shown. */
 @media (prefers-reduced-motion: no-preference) {
   html:not(.ticket-entry, [data-page-reload="holding"]) .site-page > main:not(:has([data-about-entrance], [data-north-hero])),
   html:not(.ticket-entry, [data-page-reload="holding"]) .north-layout {
-    animation: site-content-enter 800ms ease-in-out;
+    animation: site-content-enter 420ms cubic-bezier(.2,.7,.3,1);
   }
 }
 @keyframes site-content-enter {
-  from { opacity: 0; translate: 0 50px; }
+  from { opacity: .35; translate: 0 18px; }
   to { opacity: 1; translate: 0 0; }
 }
 .ticket-navigation-veil { position: fixed; inset: 0; z-index: 60; background: #080808; pointer-events: none; opacity: 0; }
-.ticket-entry::before { content: ''; position: fixed; inset: 0; z-index: 60; background: #080808; pointer-events: none; animation: ticket-entry-clear .2s 2s both; }
+.ticket-entry::before { content: ''; position: fixed; inset: 0; z-index: 60; background: #080808; pointer-events: none; animation: ticket-entry-clear .2s .45s both; }
 @keyframes ticket-entry-clear { from { opacity: 1; } to { opacity: 0; } }
 @media (max-width: 1199px) { :root { --site-header-height: 80px; } }
 @media (max-width: 480px) { :root { --site-header-height: 68px; } }
