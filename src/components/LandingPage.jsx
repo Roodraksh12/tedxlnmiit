@@ -16,10 +16,16 @@ export default function LandingPage() {
       <section className="north-hero" data-north-hero aria-labelledby="north-title">
         <div className="north-layout">
           <div className="north-copy">
-            <h1 id="north-title">
-              <img className="north-title-north north-title-logo" src="/images/inventing-north.webp"
-                alt="Inventing North" width="2000" height="1011" fetchPriority="high" decoding="async" />
-            </h1>
+            <div className="north-lockup">
+              <h1 id="north-title">
+                <img className="north-title-north north-title-logo" src="/images/inventing-north.webp"
+                  alt="Inventing North" width="2000" height="1011" fetchPriority="high" decoding="async" />
+              </h1>
+              <p className="north-lockup-line" aria-hidden="true">
+                <span>Some follow a direction.</span>
+                <span>Others invent one.</span>
+              </p>
+            </div>
             <div className="north-details">
               <p className="north-statement">Some follow a direction. Others invent one.</p>
               <p className="north-event"><time dateTime="2027-01-10">10 January 2027</time><span aria-hidden="true">/</span> LNMIIT, Jaipur</p>
@@ -56,7 +62,6 @@ export default function LandingPage() {
               <time dateTime="2027-01-10">10 January 2027</time>
               <span>LNMIIT, Jaipur</span>
             </p>
-            <p className="north-intro-theme">Some follow a direction. Others invent one.</p>
           </div>
           <span className="north-scroll-cue" aria-hidden="true"><ArrowDown size={19} /></span>
           <canvas className="north-petals" data-north-petals aria-hidden="true" />

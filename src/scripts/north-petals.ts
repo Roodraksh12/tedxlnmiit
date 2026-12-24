@@ -5,7 +5,8 @@ export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading
   const offscreen = document.createElement("canvas");
   const ink = offscreen.getContext("2d", { willReadFrequently: true });
   if (!ink) return;
-  const spans = [...heading.querySelectorAll("span")];
+  const supporting = [...stage.querySelectorAll<HTMLElement>(".north-lockup-line span")];
+  const spans = [...heading.querySelectorAll("span"), ...supporting];
   // The title can be a logo image: treat its "INVENTING" and "NORTH" bands as the two lines.
   const logo = heading.querySelector("img");
   const logoBands = [[0, .24], [.24, 1]];
@@ -24,29 +25,30 @@ export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading
 
   function lines() {
     const bounds = canvas.getBoundingClientRect();
-    if (logo) {
-      const rect = logo.getBoundingClientRect();
-      return logoBands.map(([start, end]) => ({
-        x: rect.left - bounds.left, y: rect.top - bounds.top + rect.height * start,
-        width: rect.width, height: rect.height * (end - start), text: "",
-        font: "", spacing: "0px", color: "", band: [start, end] as number[] | undefined,
-      }));
-    }
-    return spans.map((span, index) => {
+    const rect = logo?.getBoundingClientRect();
+    const bands = rect ? logoBands.map(([start, end]) => ({
+      x: rect.left - bounds.left, y: rect.top - bounds.top + rect.height * start,
+      width: rect.width, height: rect.height * (end - start), text: "",
+      font: "", spacing: "0px", color: "", band: [start, end] as number[] | undefined, supporting: false,
+    })) : [];
+    return bands.concat(spans.flatMap((span, index) => {
       const rect = span.getBoundingClientRect();
+      if (!rect.width || !rect.height) return [];
       const style = typography[index];
       const scale = rect.height / style.height;
-      return {
+      const isSupporting = supporting.includes(span);
+      const text = span.textContent ?? "";
+      return [{
         x: rect.left - bounds.left, y: rect.top - bounds.top,
-        width: rect.width, height: rect.height, text: span.textContent ?? "",
+        width: rect.width, height: rect.height, text: isSupporting ? text.toUpperCase() : text,
         font: `${style.weight} ${style.size * scale}px "${style.family}"`,
         spacing: `${style.spacing * scale}px`,
-        color: style.color, band: undefined as number[] | undefined,
-      };
-    });
+        color: style.color, band: undefined as number[] | undefined, supporting: isSupporting,
+      }];
+    }));
   }
 
-  function drawText(geometry: ReturnType<typeof lines>) {
+  function drawText(geometry: ReturnType<typeof lines>, supportingOpacity = 1) {
     ink!.clearRect(0, 0, width, height);
     for (const line of geometry) {
       if (logo && line.band) {
@@ -62,7 +64,9 @@ export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading
       const metrics = ink!.measureText(line.text);
       const ascent = metrics.fontBoundingBoxAscent;
       const descent = metrics.fontBoundingBoxDescent;
+      ink!.globalAlpha = line.supporting ? supportingOpacity : 1;
       ink!.fillText(line.text, line.x, line.y + (line.height + ascent - descent) / 2);
+      ink!.globalAlpha = 1;
     }
   }
 
@@ -105,7 +109,7 @@ export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading
   function resize() {
     compact = matchMedia("(max-width: 700px)").matches;
     const nextLight = document.documentElement.dataset.motion === "light";
-    if (nextLight !== light) petals = [];
+    petals = [];
     light = nextLight;
     const resolution = light || compact ? 1 : Math.min(devicePixelRatio || 1, 1.5);
     typography = spans.map(span => {
@@ -125,7 +129,6 @@ export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading
     canvas.height = offscreen.height = Math.max(1, Math.round(height * dpr));
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ink!.setTransform(dpr, 0, 0, dpr, 0, 0);
-    petals = [];
   }
 
   function paint(progress: number) {
@@ -146,7 +149,7 @@ export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading
     const blend = ease(amount, .005, .17);
     hero.style.setProperty("--north-title-opacity", String(1 - blend));
     if (amount < .999) {
-      drawText(geometry);
+      drawText(geometry, 1 - ease(progress, .26, .43));
       ink!.globalCompositeOperation = "destination-out";
       geometry.forEach((line, index) => {
         const erosion = ease(amount, index * .07, .91 + index * .045);

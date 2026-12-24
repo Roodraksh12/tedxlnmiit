@@ -17,7 +17,8 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
   const footer = document.querySelector('footer');
   const title = stage.querySelector<HTMLElement>('#north-title')!;
   const north = title.querySelector<HTMLElement>('.north-title-north')!;
-  const copy = title.parentElement!;
+  const lockup = stage.querySelector<HTMLElement>('.north-lockup')!;
+  const copy = lockup.parentElement!;
   const compass = stage.querySelector<HTMLElement>('.north-compass')!;
   const pieces = [...stage.querySelectorAll<HTMLElement>('.north-piece')];
   const petals = createNorthPetals(hero, stage, title, compass);
@@ -81,6 +82,7 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
     hero.style.setProperty('--north-cue', String(1 - phase(progress, .06, .32)));
     hero.style.setProperty('--north-intro', String(1 - phase(progress, .03, .16)));
     hero.style.setProperty('--north-intro-visibility', progress < .16 ? 'visible' : 'hidden');
+    hero.style.setProperty('--north-lockup-line', String(1 - phase(progress, .26, .43)));
     countdown?.style.setProperty('--countdown-trace', String(phase(progress, .90, 1)));
 
     pieces.forEach((piece, index) => {
@@ -148,8 +150,8 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
       ? Math.min(mobile ? 570 : 1050, mobile ? available * .94 : viewport * 1.12)
       : Math.min(mobile ? 235 : 335, viewport * .42);
     hero.style.setProperty('--north-travel', `${travel}px`);
-    hero.style.setProperty('--north-title-x', `${(stage.clientWidth - title.offsetWidth) / 2 - copy.offsetLeft - title.offsetLeft}px`);
-    const titleY = pinned ? (stage.clientHeight - title.offsetHeight) * (mobile ? .46 : .5) - copy.offsetTop - title.offsetTop : 0;
+    hero.style.setProperty('--north-title-x', `${(stage.clientWidth - title.offsetWidth) / 2 - copy.offsetLeft - lockup.offsetLeft}px`);
+    const titleY = pinned ? (stage.clientHeight - title.offsetHeight) * (mobile ? .40 : .44) - copy.offsetTop - lockup.offsetTop : 0;
     hero.style.setProperty('--north-title-y', `${titleY}px`);
     hero.style.setProperty('--north-title-rise', `${pinned ? stage.clientHeight * (mobile ? .04 : .10) : 0}px`);
     hero.style.setProperty('--north-title-line', `${(title.offsetWidth - north.offsetWidth) / 2}px`);
