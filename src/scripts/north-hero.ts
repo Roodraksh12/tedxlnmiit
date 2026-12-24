@@ -80,8 +80,8 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
     hero.style.setProperty('--north-lock-scale', String(1 + lock * .17));
     hero.style.setProperty('--north-trace', String(trace));
     hero.style.setProperty('--north-cue', String(1 - phase(progress, .06, .32)));
-    hero.style.setProperty('--north-intro', String(1 - phase(progress, .03, .16)));
-    hero.style.setProperty('--north-intro-visibility', progress < .16 ? 'visible' : 'hidden');
+    hero.style.setProperty('--north-intro', String(1 - phase(progress, .10, .27)));
+    hero.style.setProperty('--north-intro-visibility', progress < .27 ? 'visible' : 'hidden');
     hero.style.setProperty('--north-lockup-line', String(1 - phase(progress, .26, .43)));
     countdown?.style.setProperty('--countdown-trace', String(phase(progress, .90, 1)));
 

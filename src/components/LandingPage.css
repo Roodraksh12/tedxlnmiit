@@ -121,15 +121,37 @@
   height: 1px;
   background: var(--color-tedx);
 }
-.north-intro-event time {
+.north-intro-event time, .north-intro-venue {
   display: block;
   font: 400 clamp(1.45rem, 2.1vw, 2rem)/1.05 var(--font-bebas);
 }
-.north-intro-event span {
-  display: block;
-  margin-top: 5px;
-  color: #b7b0b5;
-  font-size: .8rem;
+.north-intro-venue { text-align: right; }
+
+@media (min-width: 960px) {
+  .north-hero.is-pinned .north-intro {
+    inset: clamp(46px, 12svh, 140px) 2% auto;
+    border: 0;
+    padding-top: 0;
+  }
+  .north-intro :is(time, .north-intro-venue) {
+    font-size: clamp(1.65rem, 2.5vw, 2.85rem);
+    letter-spacing: .045em;
+  }
+  .north-intro :is(.north-intro-event, .north-intro-venue) {
+    border-top: 1px solid #ffffff29;
+    width: clamp(165px, 17vw, 255px);
+    padding-top: 12px;
+    position: relative;
+  }
+  .north-intro-event::before, .north-intro-venue::before {
+    content: '';
+    position: absolute;
+    inset: -1px auto auto 0;
+    width: 40px;
+    height: 1px;
+    background: var(--color-tedx);
+  }
+  .north-intro-venue::before { inset-inline: auto 0; }
 }
 
 .north-scroll-cue {
@@ -435,8 +457,7 @@
     padding-top: 12px;
   }
   .north-intro-event::before { top: -13px; width: 26px; }
-  .north-intro-event time { font-size: 1.3rem; }
-  .north-intro-event span { font-size: .72rem; }
+  .north-intro-event time, .north-intro-venue { font-size: 1.3rem; }
 
   .north-course {
     width: 8px;
