@@ -138,7 +138,9 @@ const { name, image, linkedin } = faculty[0];
     };
     function warmRemainingPortraits() {
       warmFirstPortraits();
-      groups.forEach((_, index) => warmPortraits(index));
+      if (document.documentElement.dataset.motion === 'full') {
+        groups.forEach((_, index) => warmPortraits(index));
+      }
     }
     if ("requestIdleCallback" in window) window.requestIdleCallback(warmRemainingPortraits, { timeout: 350 });
     else setTimeout(warmRemainingPortraits, 100);
@@ -481,11 +483,10 @@ const { name, image, linkedin } = faculty[0];
     .team-roster-member-role span + span::before { content: "·"; margin-right: 5px; }
   }
 
-  @media (max-width: 720px) {
+  @media (max-width: 720px), (max-height: 650px) {
     .team-roster { height: auto; min-height: 0; grid-template-rows: auto auto; }
     .team-roster-panel,
     .team-roster-panel[data-dense] {
-      grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
       grid-template-rows: auto;
       container-type: normal;
     }
@@ -504,5 +505,15 @@ const { name, image, linkedin } = faculty[0];
       margin-inline: auto;
     }
     .team-roster-portrait { aspect-ratio: 4 / 5; }
+  }
+  @media (max-width: 720px) {
+    .team-roster-panel, .team-roster-panel[data-dense] {
+      grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr);
+    }
+    .team-roster-feature {
+      position: sticky;
+      top: calc(var(--site-header-height) + 12px);
+      align-self: start;
+    }
   }
 </style>

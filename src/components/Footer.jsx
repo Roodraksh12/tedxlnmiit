@@ -1,4 +1,5 @@
 import React from "react";
+import { FaInstagram, FaLinkedinIn, FaYoutube } from "react-icons/fa";
 
 const Footer = () => {
   return (
@@ -114,7 +115,7 @@ const Footer = () => {
           className="w-8 h-8 flex items-center justify-center
           border border-white rounded-md hover:bg-white hover:text-black transition"
         >
-          <i className="fab fa-linkedin-in"></i>
+          <FaLinkedinIn aria-hidden="true" />
         </a>
 
         <a
@@ -124,7 +125,7 @@ const Footer = () => {
           className="w-8 h-8 flex items-center justify-center
           border border-white rounded-md hover:bg-white hover:text-black transition"
         >
-          <i className="fab fa-instagram"></i>
+          <FaInstagram aria-hidden="true" />
         </a>
         <a
           href="https://youtube.com/@tedxlnmiit?si=mx-meHE_h7gg4xUc"
@@ -133,7 +134,7 @@ const Footer = () => {
           className="w-8 h-8 flex items-center justify-center
           border border-white rounded-md hover:bg-white hover:text-black transition"
         >
-          <i className="fab fa-youtube"></i>
+          <FaYoutube aria-hidden="true" />
         </a>
       </div>
     </footer>

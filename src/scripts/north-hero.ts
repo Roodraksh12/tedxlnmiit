@@ -141,7 +141,7 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
     mobile = matchMedia('(max-width: 700px)').matches;
     const available = parseFloat(getComputedStyle(stage).minHeight) || viewport - header;
     const pinned = motion.matches && stage.offsetHeight <= available + 2;
-    initialTitleScale = mobile ? Math.min(1.07, stage.clientWidth * .94 / title.offsetWidth) : 1.36;
+    initialTitleScale = Math.min(mobile ? 1.07 : 1.36, stage.clientWidth * .94 / Math.max(1, title.offsetWidth));
 
     start = hero.getBoundingClientRect().top + scrollY - header;
     travel = pinned
@@ -179,6 +179,7 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
     if (!mobile || layoutWidth !== document.documentElement.clientWidth) measure();
   }, { signal });
   motion.addEventListener('change', measure, { signal });
+  window.addEventListener('motion:change', measure, { signal });
   void document.fonts.ready.then(() => {
     if (signal.aborted) return;
     measure();

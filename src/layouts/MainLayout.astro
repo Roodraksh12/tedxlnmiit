@@ -16,6 +16,17 @@ const { title = "Default Title", description = "Default Description", showFooter
         const preference = matchMedia('(prefers-reduced-motion: reduce)');
         const mobileDock = matchMedia('(max-width: 1199px) and (prefers-reduced-motion: no-preference)');
         const root = document.documentElement;
+        const connection = navigator.connection;
+        const compactTouch = matchMedia('(max-width: 700px) and (pointer: coarse)');
+        const update = () => {
+          const light = compactTouch.matches || connection?.saveData || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+          root.dataset.motion = preference.matches ? 'reduced' : light ? 'light' : 'full';
+          window.dispatchEvent(new Event('motion:change'));
+        };
+        update();
+        preference.addEventListener('change', update);
+        compactTouch.addEventListener('change', update);
+        connection?.addEventListener('change', update);
         const normalize = path => path.replace(/\/$/, '');
         let outgoingTab;
         let activeTransition;
@@ -25,7 +36,7 @@ const { title = "Default Title", description = "Default Description", showFooter
             if (entry && Date.now() - entry.at < 5000 && normalize(entry.to) === normalize(location.pathname)) return entry;
           } catch {}
         };
-        const incomingTab = readArrival()?.native;
+        const incomingTab = root.dataset.motion === 'full' && readArrival()?.native;
         if (incomingTab) {
           root.dataset.dockNavigation = '';
           // The browser can take the incoming snapshot as soon as the server-rendered dock is parsed.
@@ -79,7 +90,6 @@ const { title = "Default Title", description = "Default Description", showFooter
         if (!preference.matches && !location.hash &&
             (navigationType === 'reload' || (navigationType === 'navigate' && firstVisit))) {
           root.dataset.pageReload = 'holding';
-          const began = performance.now();
           let releasing = false;
           const release = () => {
             if (releasing) return;
@@ -106,7 +116,9 @@ const { title = "Default Title", description = "Default Description", showFooter
             activeTransition?.skipTransition();
             return;
           }
-          const native = mobile;
+          // Keep the live glass interaction on phones without compositing a
+          // second page snapshot over the fixed, blurred dock on lighter devices.
+          const native = mobile && root.dataset.motion === 'full';
           if (native) {
             activeTransition?.skipTransition();
             outgoingTab = {
@@ -120,17 +132,6 @@ const { title = "Default Title", description = "Default Description", showFooter
             }));
           } catch {}
         });
-        const connection = navigator.connection;
-        const compactTouch = matchMedia('(max-width: 700px) and (pointer: coarse)');
-        const update = () => {
-          const light = compactTouch.matches || connection?.saveData || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 4);
-          document.documentElement.dataset.motion = preference.matches ? 'reduced' : light ? 'light' : 'full';
-          window.dispatchEvent(new Event('motion:change'));
-        };
-        update();
-        preference.addEventListener('change', update);
-        compactTouch.addEventListener('change', update);
-        connection?.addEventListener('change', update);
         if (location.hash === '#ticket-prices' && !preference.matches) document.documentElement.classList.add('ticket-entry');
       })();
     </script>

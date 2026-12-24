@@ -633,12 +633,13 @@ export default function Gallery() {
           <h2 id={`${slug}-heading`} className="mb-5 text-2xl font-semibold text-white sm:text-3xl">{title}</h2>
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
             {photos.map(({ src, alt }, index) => (
-              <li key={src} className={`overflow-hidden rounded-lg border border-white/10 bg-black${index === 0 ? ' gallery-photo-lead' : ''}`}>
+              <li key={src} className={`aspect-[4/3] overflow-hidden rounded-lg border border-white/10 bg-black [content-visibility:auto]${index === 0 ? ' gallery-photo-lead' : ''}`}>
                 <img
-                  className="block aspect-[4/3] w-full object-cover"
+                  className="block h-full w-full object-cover"
                   src={src}
                   alt={alt}
-                  loading={index === 0 || (collectionIndex === 0 && index < 3) ? 'eager' : 'lazy'}
+                  loading={collectionIndex === 0 && index === 0 ? 'eager' : 'lazy'}
+                  fetchPriority={collectionIndex === 0 && index === 0 ? 'high' : undefined}
                   decoding="async"
                 />
               </li>

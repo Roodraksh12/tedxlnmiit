@@ -150,6 +150,7 @@ export function mountGlassLens(
   if (!canvas || !root || !ctx || !engine) return
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)')
   const dock = clearMotion ? window.matchMedia('(max-width: 1199px)') : null
+  const light = () => document.documentElement.dataset.motion === 'light'
 
   let target: Box | null = null
   let active = false
@@ -300,7 +301,7 @@ export function mountGlassLens(
         top: -padTop,
         width: root.offsetWidth + 2 * padX,
         height: root.offsetHeight + padTop + padBottom,
-        maxDpr: compact ? 1.25 : undefined,
+        maxDpr: light() ? 1 : compact ? 1.25 : 1.5,
         narrowRender: clearMotion,
         unit,
         cx: padX + mx.x,
@@ -339,7 +340,7 @@ export function mountGlassLens(
         },
         cursorLight: !compact,
         // What the lens's rim mirrors while it travels (clear): the page around the options.
-        reflection: box ? {
+        reflection: box && !light() ? {
           height: tall,
           paint: (around, reach) => {
             drawAround(around, document.body, { left: box.left - padX, top: box.top - padTop, width: root.offsetWidth + 2 * padX, height: root.offsetHeight + padTop + padBottom }, reach, {
