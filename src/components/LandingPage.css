@@ -56,12 +56,31 @@
   z-index: 1;
 }
 
-.north-hero.is-assembling h1 {
+.north-lockup { position: relative; width: fit-content; max-width: 100%; }
+
+.north-hero.is-assembling .north-lockup {
   transform: translate3d(
     calc(var(--north-title-x) * var(--north-center)),
     calc(var(--north-title-y) * var(--north-center) - var(--north-title-rise) * var(--north-lift)), 0
   ) scale(var(--north-title-scale));
 }
+
+.north-lockup-line {
+  display: none;
+  position: absolute;
+  inset: calc(100% + clamp(12px, 2.6svh, 28px)) 0 auto;
+  justify-items: center;
+  gap: .16em;
+  margin: 0;
+  font: 400 clamp(.8rem, 1.55vw, 1.45rem)/1.12 var(--font-bebas);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: #eae7e8;
+  opacity: calc(var(--north-title-opacity, 1) * var(--north-lockup-line, 1));
+}
+.north-lockup-line span:last-child { color: var(--color-tedx); }
+.north-hero.is-pinned .north-lockup-line { display: grid; }
 
 .north-hero.is-assembling .north-title-north {
   transform: translateX(calc(var(--north-title-line) * var(--north-center)));
@@ -111,14 +130,6 @@
   margin-top: 5px;
   color: #b7b0b5;
   font-size: .8rem;
-}
-.north-intro-theme {
-  max-width: 24ch;
-  text-align: right;
-  text-wrap: balance;
-  color: #d5cfd3;
-  font-size: clamp(.86rem, 1.2vw, 1.05rem);
-  line-height: 1.45;
 }
 
 .north-scroll-cue {
@@ -426,7 +437,6 @@
   .north-intro-event::before { top: -13px; width: 26px; }
   .north-intro-event time { font-size: 1.3rem; }
   .north-intro-event span { font-size: .72rem; }
-  .north-intro-theme { max-width: 19ch; font-size: .75rem; }
 
   .north-course {
     width: 8px;
