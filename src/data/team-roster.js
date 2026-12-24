@@ -2,7 +2,7 @@ import { faculty } from './faculty.js';
 
 export function rosterPortrait(image) {
   const filename = image.split('/').pop().replace(/\.[^.]+$/, '.webp');
-  const version = filename === 'mridul-sharma.webp' ? 'reframed' : 'opaque';
+  const version = filename === 'mridul-sharma.webp' ? 'edge-to-edge' : 'opaque';
   return '/team/portraits/' + filename + '?v=' + version;
 }
 

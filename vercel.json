@@ -1,4 +1,7 @@
 {
+  "redirects": [
+    { "source": "/tickets", "destination": "/#ticket-prices", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/(images|graphics|team|Gallery|PrevPartners|CurrentPartners)/(.*)",
