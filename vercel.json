@@ -1,6 +1,7 @@
 {
   "redirects": [
-    { "source": "/tickets", "destination": "/#ticket-prices", "permanent": true }
+    { "source": "/tickets", "destination": "/#ticket-prices", "permanent": true },
+    { "source": "/tickets/", "destination": "/#ticket-prices", "permanent": true }
   ],
   "headers": [
     {
