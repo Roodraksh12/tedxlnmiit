@@ -19,7 +19,9 @@ export default function LandingPage() {
             <div className="north-lockup">
               <h1 id="north-title">
                 <img className="north-title-north north-title-logo" src="/images/inventing-north.webp"
-                  alt="Inventing North" width="2000" height="1011" fetchPriority="high" decoding="async" />
+                alt="Inventing North" width="298" height="151"
+                style={{ width: '100%', maxWidth: 'min(3.1em, 298px)', height: 'auto' }}
+                fetchPriority="high" decoding="async" />
               </h1>
               <p className="north-lockup-line" aria-hidden="true">
                 <span>Some follow a direction.</span>
