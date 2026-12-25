@@ -15,10 +15,9 @@ import { ArrowUpRight } from "lucide-react";
       ))}
     </div>
     <canvas aria-hidden="true"></canvas>
-    <div class="grip" aria-hidden="true"></div>
-    <button type="button" aria-controls="announcement" aria-expanded="false">
-      <span>Open curtain</span>
-      <span>Close curtain</span>
+    <button class="grip" type="button" aria-controls="announcement" aria-expanded="false" aria-label="Toggle speaker announcement">
+      <span class="seam" aria-hidden="true">‹ ›</span>
+      <span class="hint" aria-hidden="true">Swipe apart or tap</span>
     </button>
   </div>
 </section>
@@ -28,7 +27,8 @@ import { ArrowUpRight } from "lucide-react";
   const button = stage.querySelector('button')!;
   const announcement = stage.querySelector('p')!;
   const canvas = stage.querySelector('canvas')!;
-  const grip = stage.querySelector<HTMLElement>('.grip')!;
+  const grip = button;
+  let dragged = false;
   let drag: { id: number; start: number; initial: number; direction: number } | undefined;
   const ctx = canvas.getContext('2d');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -42,7 +42,7 @@ import { ArrowUpRight } from "lucide-react";
     const { width, height } = canvas;
     const progress = Math.max(0, Math.min(1, folds[24].position));
     stage.style.setProperty('--opening', String(progress));
-    grip.style.left = `${50 + progress * 44}%`;
+
     ctx.clearRect(0, 0, width, height);
     for (let side = 0; side < 2; side++) {
       ctx.save();
@@ -116,9 +116,12 @@ import { ArrowUpRight } from "lucide-react";
     announcement.setAttribute('aria-hidden', String(!open));
     update();
   }
-  button.addEventListener('click', () => settle(button.getAttribute('aria-expanded') !== 'true'));
+  button.addEventListener('click', event => {
+    if (!dragged || event.detail === 0) settle(button.getAttribute('aria-expanded') !== 'true');
+  });
   grip.addEventListener('pointerdown', event => {
     if (!event.isPrimary || event.button !== 0 || drag) return;
+    dragged = false;
     const bounds = stage.getBoundingClientRect();
     drag = { id: event.pointerId, start: event.clientX, initial: folds[24].position,
       direction: event.clientX < bounds.left + bounds.width / 2 ? -1 : 1 };
@@ -127,13 +130,15 @@ import { ArrowUpRight } from "lucide-react";
   grip.addEventListener('pointermove', event => {
     if (!drag || event.pointerId !== drag.id) return;
     const distance = (event.clientX - drag.start) * drag.direction;
+    if (!dragged && Math.abs(distance) < 8) return;
+    dragged = true;
     target = Math.min(1, Math.max(0, drag.initial + distance / (stage.clientWidth * .44)));
     update();
   });
   grip.addEventListener('lostpointercapture', event => {
     if (!drag || event.pointerId !== drag.id) return;
     drag = undefined;
-    settle(target >= .5);
+    if (dragged) settle(target >= .5);
   });
 </script>
 
@@ -197,28 +202,32 @@ import { ArrowUpRight } from "lucide-react";
   .stars span:nth-child(3n) { color: var(--color-tedx); }
   .grip {
     position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: 64px;
-    transform: translateX(-50%);
+    inset: 0;
+    width: 100%;
     cursor: grab;
-
     touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
   }
   .grip:active { cursor: grabbing; }
-  .grip::after {
-    content: '‹ ›';
+  .grip:focus-visible { outline: 2px solid white; outline-offset: -5px; }
+  .seam, .hint {
     position: absolute;
-    top: 45%;
     left: 50%;
-    transform: translate(-50%, -50%);
+    transform: translateX(-50%);
     white-space: nowrap;
-    opacity: calc(1 - var(--opening, 0));
-    font-size: 26px;
     text-shadow: 0 2px 8px black;
+    opacity: calc(1 - var(--opening, 0));
   }
-
+  .seam { top: 39%; font-size: 38px; letter-spacing: .14em; }
+  .hint { top: 58%; font-size: .88rem; font-weight: 500; }
+  .grip[aria-expanded="true"] .hint { display: none; }
+  .grip[aria-expanded="true"] .seam {
+    top: auto;
+    bottom: 16px;
+    opacity: var(--opening, 0);
+    font-size: 0;
+  }
+  .grip[aria-expanded="true"] .seam::after { content: '›  ‹'; font-size: 30px; }
   p {
     margin-bottom: 48px;
     text-align: center;
@@ -235,23 +244,6 @@ import { ArrowUpRight } from "lucide-react";
   }
   p { transform: translateY(12px); opacity: 0; transition: opacity .25s, transform .55s ease-out; }
   p[aria-hidden="false"] { opacity: 1; transform: none; transition-delay: .14s; }
-  button {
-    position: absolute;
-    bottom: 24px;
-    padding: 12px 24px;
-    border-radius: 999px;
-    background: #0b080b;
-    border: 1px solid #ffffff45;
-    box-shadow: 0 6px 24px #0006;
-    color: white;
-    font-weight: 500;
-    cursor: pointer;
-    transition: background .2s;
-  }
-  button:hover { background: var(--color-tedx); }
-  button:focus-visible { outline: 2px solid white; outline-offset: 4px; }
-  button[aria-expanded="false"] span:last-child,
-  button[aria-expanded="true"] span:first-child { display: none; }
   @media (prefers-reduced-motion: reduce) {
     p, button { transition: none; }
   }
