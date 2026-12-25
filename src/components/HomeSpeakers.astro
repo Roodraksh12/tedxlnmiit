@@ -7,8 +7,23 @@ import { ArrowUpRight } from "lucide-react";
     <h2 id="current-lineup-title">2027 Speakers<span aria-hidden="true">.</span></h2>
     <a href="/past-speakers">Past speakers <ArrowUpRight size={17} aria-hidden="true" /></a>
   </header>
-  <p>To be announced</p>
+  <div class="stage">
+    <p id="announcement">To be<br />announced<span>.</span></p>
+    <div class="drape left" aria-hidden="true"></div>
+    <div class="drape right" aria-hidden="true"></div>
+    <button type="button" aria-controls="announcement" aria-expanded="false">
+      <span>Open curtain</span>
+      <span>Close curtain</span>
+    </button>
+  </div>
 </section>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('.home-speakers button');
+  button?.addEventListener('click', () => {
+    button.setAttribute('aria-expanded', String(button.getAttribute('aria-expanded') !== 'true'));
+  });
+</script>
 
 <style>
   .home-speakers {
@@ -30,5 +45,50 @@ import { ArrowUpRight } from "lucide-react";
   h2 span, a :global(svg) { color: var(--color-tedx); }
   a { display: inline-flex; align-items: center; gap: 6px; padding-block: 8px; }
   a:hover { text-decoration: underline; }
-  p { margin-top: 20px; color: #c5bec3; font-size: clamp(1rem, 2vw, 1.3rem); }
+  .stage {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    height: clamp(320px, 42vw, 510px);
+    display: grid;
+    place-items: center;
+    background: radial-gradient(ellipse at 50% 0%, #45121e, #09070a 70%);
+  }
+  p {
+    margin-bottom: 48px;
+    text-align: center;
+    font: 400 clamp(3rem, 9vw, 7.25rem)/.9 var(--font-bebas);
+    color: #f5f1f2;
+  }
+  p span { color: var(--color-tedx); }
+  .drape {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 51%;
+    background:
+      linear-gradient(#08040899, transparent 35%, #09040966),
+      repeating-linear-gradient(90deg, #290009, #790018 6%, #d90026 9%, #8d001b 12%, #270008 18%);
+    box-shadow: inset -12px 0 20px #23000899;
+    transition: transform 950ms cubic-bezier(.65,0,.22,1);
+  }
+  .right { left: auto; right: 0; scale: -1 1; }
+  .stage:has([aria-expanded="true"]) .drape { transform: translateX(-88%); }
+  button {
+    position: absolute;
+    bottom: 24px;
+    padding: 12px 24px;
+    border-radius: 999px;
+    background: #0b080b;
+    color: white;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  button:hover { background: var(--color-tedx); }
+  button:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+  button[aria-expanded="false"] span:last-child,
+  button[aria-expanded="true"] span:first-child { display: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .drape, button { transition: none; }
+  }
 </style>
