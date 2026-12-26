@@ -77,7 +77,7 @@ export default function Sponsors() {
 
       <div className="text-center max-w-3xl px-5">
         <h1 className="text-center font-light tracking-tight leading-tight max-w-[92vw] mx-auto py-5 text-[clamp(2rem,6vw,3.2rem)]">
-          <span className="text-white">Interested in partnership?</span>
+          <span className="text-white">Interested in partnering?</span>
         </h1>
 
         <p className="max-w-2xl text-lg md:text-xl mt-4 leading-relaxed font-medium text-gray-200">

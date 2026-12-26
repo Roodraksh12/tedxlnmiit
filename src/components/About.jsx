@@ -13,7 +13,7 @@ const About = () => {
       ),
       text: (
         <>
-          TEDxLNMIIT is a student-organised event that brings together community leaders, innovators, and changemakers to express their ideas. It is a forum for individuals to share their stories, thoughts, and hobbies in an instructive and inspirational way.{" "}
+          TEDxLNMIIT is a student-organised event that brings together community leaders, innovators, and changemakers to express their ideas. It is a forum for individuals to share their stories, thoughts, and passions in an informative, inspiring way.{" "}
           <span>Through Inventing North, we explore how curiosity, purpose, and new perspectives can help us choose a direction of our own.{" "}</span>
           Our goal is to bring together the best minds to present ideas that will change your perspectives and lead you on a journey of self-discovery.
         </>
@@ -35,7 +35,7 @@ const About = () => {
           About <span className="text-tedx font-semibold">TEDx</span>
         </>
       ),
-      text: `In the spirit of ideas worth spreading, TEDx is a program of local, self-organized events that bring people together to share a TED-like experience. At a TEDx event, TED Talks videos and live speakers combine to spark deep discussion and connection. These local, self-organized events are branded TEDx, where x = independently organized TED event.`,
+      text: `In the spirit of ideas worth spreading, TEDx is a program of local, self-organized events that bring people together to share a TED-like experience. At a TEDx event, TEDx talk videos and live speakers combine to spark deep discussion and connection. These local, self-organized events are branded TEDx, where x = independently organized TED event.`,
     },
   ];
 

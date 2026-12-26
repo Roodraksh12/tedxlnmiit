@@ -20,3 +20,10 @@
 @media(min-width:1500px){.admission-main h3{font-size:70px}}
 @media(max-width:700px){.admission-ticket{grid-template-columns:1fr;min-height:0;mask:radial-gradient(circle 9px at 0 57%,transparent 98%,#000) left,radial-gradient(circle 9px at 100% 57%,transparent 98%,#000) right;mask-size:51% 100%;mask-repeat:no-repeat}.admission-main{padding:24px 24px 18px;min-height:250px}.admission-topline{font-size:8px;letter-spacing:.03em}.admission-main h3{font-size:clamp(32px,8.7vw,58px);margin:28px 0 24px}.admission-meta{gap:28px}.admission-meta p{font-size:12px}.admission-serial{display:none}.admission-stub{border-left:0;border-top:1px dashed #10060880;display:grid;grid-template-columns:105px minmax(0,1fr);gap:18px;padding:20px 24px 24px;min-height:180px}.admission-price>span{font-size:8px;letter-spacing:.06em}.admission-price-values{font-size:56px;margin-top:12px}.admission-price-values>span>span{font-size:23px}.admission-actions p{margin:0 0 8px;font-size:9px}.admission-actions button{font-size:10px;padding:10px;line-height:1.3}}
 @media(prefers-reduced-motion:reduce){.admission-actions button{transition:none}}
+.admission-price-values{display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.admission-price-values .admission-old-price{font-size:23px;line-height:1.1;letter-spacing:-.04em;opacity:.75;transform:none;animation:none!important}
+.admission-price-values .admission-old-price>span{font-size:inherit;margin-right:1px;vertical-align:baseline}
+.admission-price-values .admission-old-price::after{transform:rotate(-8deg) scaleX(1);height:2px;animation:none!important}
+.admission-price-values .admission-new-price{opacity:1;transform:none}
+.admission-ticket.is-offer-visible .admission-new-price{animation:early-bird-price .8s cubic-bezier(.2,.8,.2,1) .35s both}
+@media(prefers-reduced-motion:reduce){.admission-ticket.is-offer-visible .admission-new-price{animation:none}}

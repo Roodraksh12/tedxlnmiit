@@ -3,7 +3,7 @@ import { studentLinkedin } from './student-linkedin.js';
 
 export function rosterPortrait(image) {
   const filename = image.split('/').pop().replace(/\.[^.]+$/, '.webp');
-  const version = filename === 'mridul-sharma.webp' ? 'edge-to-edge' : 'opaque';
+  const version = filename === 'garvit-garg.webp' ? 'top-crop' : filename === 'mridul-sharma.webp' ? 'edge-to-edge' : 'opaque';
   return '/team/portraits/' + filename + '?v=' + version;
 }
 

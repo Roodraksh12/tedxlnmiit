@@ -1,4 +1,6 @@
 export const studentLinkedin = {
+  'Priyanshu Naruka': 'priyanshu-naruka-a81721409',
+  'Devansh Katariya': 'devansh-katariya-a639b4289',
   'Roodraksh Agrawal': 'roodraksh-agrawal-88b18332b',
   'Sanskriti Singh': 'sanskriti-singh-4280a2395',
   'Yuvraj Sahu': 'yuvraj-sahu-6b578a35a',
