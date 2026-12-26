@@ -86,7 +86,7 @@ function initTicketInvite() {
   function paint(progress: number, m: NonNullable<typeof metrics>) {
     if (Math.abs(progress - lastProgress) < .000001) return;
     lastProgress = progress;
-    if (progress >= .9) playOffer();
+    if (progress >= .999) playOffer();
     const hold = phone.matches ? .18 : .10;
     const zoom = smooth(segment(progress, hold, .44));
     const pan = smooth(segment(progress, hold, .36));

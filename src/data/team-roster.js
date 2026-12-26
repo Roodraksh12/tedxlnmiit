@@ -1,4 +1,5 @@
 import { faculty } from './faculty.js';
+import { studentLinkedin } from './student-linkedin.js';
 
 export function rosterPortrait(image) {
   const filename = image.split('/').pop().replace(/\.[^.]+$/, '.webp');
@@ -35,7 +36,7 @@ export const teamGroups = {
     { name: 'Aditya Mittal', role: ['Graphic Designing'], image: '/images/aditya-mittal.png' },
     { name: 'Rehana Sharma', role: ['Graphic Designing'], image: '/images/rehana-sharma.png' },
     { name: 'Sahil Lulani', role: ['Graphic Designing'], image: '/images/sahil-lulani.png' },
-    { name: 'Priyanshi Naruka', role: ['Video Editing'], image: '/images/priyanshi-naruka.png' },
+    { name: 'Priyanshu Naruka', role: ['Video Editing'], image: '/images/priyanshi-naruka.png' },
     { name: 'Priyam Srivastava', role: ['Video Editing'], image: '/images/priyam-srivastava.png' },
     { name: 'Mridul Sharma', role: ['Video Editing'], image: '/images/mridul-sharma.png' },
   ],
@@ -75,3 +76,11 @@ export const teamGroups = {
     { name: 'Yuvraj Sahu', role: ['Social Media'], image: '/images/yuvraj-sahu.png' },
   ],
 };
+
+for (const [group, roster] of Object.entries(teamGroups)) {
+  if (group === 'Faculty') continue;
+  for (const member of roster) {
+    const slug = studentLinkedin[member.name];
+    if (slug) member.linkedin = `https://www.linkedin.com/in/${slug}/`;
+  }
+}

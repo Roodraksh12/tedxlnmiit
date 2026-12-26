@@ -9,7 +9,7 @@ import Gallery from "../components/gallery/Gallery.jsx";
 
 <MainLayout title="Gallery | TEDxLNMIIT" description="Explore the vibrant moments captured at TEDxLNMIIT through our gallery, showcasing inspiring talks, engaging activities, and memorable experiences.">
     
-     <Gallery />
+     <Gallery client:load />
 	
 </MainLayout>
 
@@ -19,11 +19,11 @@ import Gallery from "../components/gallery/Gallery.jsx";
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .gallery-collection:target .gallery-photo-lead img {
+    .gallery-collection.is-active .gallery-photo-lead img {
       animation: gallery-photo-reveal .54s cubic-bezier(.16, 1, .3, 1);
     }
 
-    .gallery-collection:target .gallery-photo-lead::after {
+    .gallery-collection.is-active .gallery-photo-lead::after {
       content: '';
       position: absolute;
       inset: 1px;
