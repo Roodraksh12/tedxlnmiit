@@ -4,7 +4,8 @@ export const navigation = [
   { name: 'Past Speakers', href: '/past-speakers' },
   { name: 'Team', href: '/team' },
   { name: 'Gallery', href: '/gallery' },
-  { name: 'Campus Ambassador', href: '/campus-ambassador' },
+  // Campus Ambassador is hidden from navigation until the programme returns.
+  // { name: 'Campus Ambassador', href: '/campus-ambassador' },
   { name: 'About', href: '/about' },
 ];
 
