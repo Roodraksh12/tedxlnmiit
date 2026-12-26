@@ -7,9 +7,9 @@
 .admission-price p{margin:10px 0 2px;font-size:76px;line-height:.95;font-weight:800;letter-spacing:-.075em;font-variant-numeric:tabular-nums}.admission-price p span{font-size:34px;vertical-align:top;line-height:1.2;margin-right:4px;letter-spacing:-.04em}
 .admission-offer{display:flex;align-items:center;gap:10px;margin-top:10px;font:700 10px/1.2 ui-monospace,monospace;letter-spacing:.12em}.admission-offer del{font-size:16px;letter-spacing:0;opacity:.7}
 .admission-offer del{position:relative;text-decoration:none}.admission-offer del::after{content:"";position:absolute;left:-3px;right:-3px;top:50%;height:2px;background:var(--ticket-ink);transform:rotate(-9deg)}
-.admission-ticket.is-offer-visible .admission-offer{animation:early-bird-label .35s ease-out both}
-.admission-ticket.is-offer-visible .admission-offer del::after{animation:early-bird-strike .5s ease-out .25s both}
-.admission-ticket.is-offer-visible .admission-price p{animation:early-bird-price .65s cubic-bezier(.2,.8,.2,1) .55s both}
+.admission-ticket.is-offer-visible .admission-offer{animation:early-bird-label .4s ease-out both}
+.admission-ticket.is-offer-visible .admission-offer del::after{animation:early-bird-strike .6s ease-out .3s both}
+.admission-ticket.is-offer-visible .admission-price p{animation:early-bird-price .75s cubic-bezier(.2,.8,.2,1) .65s both}
 @keyframes early-bird-label{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
 @keyframes early-bird-strike{from{transform:rotate(-9deg) scaleX(0);transform-origin:left center}to{transform:rotate(-9deg) scaleX(1);transform-origin:left center}}
 @keyframes early-bird-price{0%{opacity:0;transform:translateY(14px) scale(.9)}65%{opacity:1;transform:translateY(-3px) scale(1.04)}100%{opacity:1;transform:translateY(0) scale(1)}}
