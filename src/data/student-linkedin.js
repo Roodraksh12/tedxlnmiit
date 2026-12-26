@@ -1,4 +1,7 @@
 export const studentLinkedin = {
+  'Roodraksh Agrawal': 'roodraksh-agrawal-88b18332b',
+  'Sanskriti Singh': 'sanskriti-singh-4280a2395',
+  'Yuvraj Sahu': 'yuvraj-sahu-6b578a35a',
   'Varun Rastogi': 'varun-rastogi-574720423',
   'Garvit Garg': 'garvit-garg-7185bb381',
   'Yugank Maheshwari': 'yugank-maheshwari-79389830a',
