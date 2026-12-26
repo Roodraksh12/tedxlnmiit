@@ -8,6 +8,16 @@ function initTicketInvite() {
   const text = svg.querySelector<SVGTextElement>('text')!;
   const dot = invite.querySelector<HTMLElement>('.ticket-dot')!;
   const reveal = invite.querySelector<HTMLElement>('.ticket-reveal')!;
+  const ticket = invite.querySelector<HTMLElement>('.admission-ticket')!;
+  let offerPlayed = false;
+  const playOffer = () => {
+    if (offerPlayed) return;
+    offerPlayed = true;
+    ticket.classList.add('is-offer-visible');
+  };
+  new IntersectionObserver(entries => {
+    if (entries[0]?.isIntersecting && !enhanced) playOffer();
+  }, { threshold: .45 }).observe(ticket);
   const heading = invite.querySelector<HTMLElement>('.ticket-heading')!;
   const footnote = invite.querySelector<HTMLElement>('.ticket-footnote')!;
   const cue = invite.querySelector<HTMLElement>('.ticket-scroll-cue')!;
@@ -76,6 +86,7 @@ function initTicketInvite() {
   function paint(progress: number, m: NonNullable<typeof metrics>) {
     if (Math.abs(progress - lastProgress) < .000001) return;
     lastProgress = progress;
+    if (progress >= .9) playOffer();
     const hold = phone.matches ? .18 : .10;
     const zoom = smooth(segment(progress, hold, .44));
     const pan = smooth(segment(progress, hold, .36));

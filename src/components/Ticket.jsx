@@ -2,7 +2,7 @@ import "./Ticket.css";
 
 export default function Ticket() {
   return (
-    <article className="admission-ticket" aria-label="TEDxLNMIIT admission pass, 499 rupees">
+    <article className="admission-ticket" aria-label="TEDxLNMIIT admission pass, early bird price 499 rupees, reduced from 599 rupees">
       <div className="admission-main">
         <div className="admission-topline"><span>TEDxLNMIIT / ADMISSION</span><span>10 JAN 2027</span></div>
         <h3>IDEAS WORTH<br />SHOWING UP FOR.</h3>
@@ -13,7 +13,7 @@ export default function Ticket() {
         <span className="admission-serial" aria-hidden="true">TEDx / IDEAS WORTH SPREADING</span>
       </div>
       <div className="admission-stub">
-        <div className="admission-price"><span>ONE PASS. ALL THE IDEAS.</span><p><span>₹</span>499</p><span>PER PERSON</span></div>
+        <div className="admission-price"><span>ONE PASS. ALL THE IDEAS.</span><div className="admission-offer">EARLY BIRD <del>₹599</del></div><p><span>₹</span>499</p><span>PER PERSON</span></div>
         <div className="admission-actions">
           <p>Choose your registration</p>
           <button type="button" data-registration-native="lnmiit" aria-controls="ticket-registration" aria-expanded="false">LNMIIT students &amp; staff</button>
