@@ -192,9 +192,10 @@ const { title = "Default Title", description = "Default Description", showFooter
       import { mountGlassLens } from "../components/liquid-glass/glass-lens-motion";
       import { mountMobileDock } from "../scripts/mobile-dock";
       const canvas = document.querySelector<HTMLCanvasElement>(".ted-nav-lens");
-      const dispose = mountGlassLens(canvas, { clearMotion: true });
       const nav = canvas?.closest<HTMLElement>(".ted-nav-links");
       const disposeDock = nav && mountMobileDock(nav);
+      const dispose = mountGlassLens(canvas, { clearMotion: true });
+      nav?.toggleAttribute('data-lens-ready', Boolean(dispose));
       if (!dispose) window.dispatchEvent(new Event("tedx:glass-arrival"));
       if (dispose && import.meta.hot) import.meta.hot.dispose(dispose);
       if (disposeDock && import.meta.hot) import.meta.hot.dispose(disposeDock);

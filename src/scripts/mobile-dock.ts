@@ -4,7 +4,8 @@ export function mountMobileDock(nav: HTMLElement) {
 
   const links = [...nav.querySelectorAll<HTMLAnchorElement>('.ted-nav-link')];
   const active = nav.querySelector<HTMLAnchorElement>('[aria-current="page"]') ?? links[0];
-  const enabled = matchMedia('(max-width: 1199px) and (prefers-reduced-motion: no-preference)');
+  const enabled = matchMedia('(max-width: 1199px)');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const listeners = new AbortController();
   const { signal } = listeners;
   function resetLanding() {
@@ -20,7 +21,7 @@ export function mountMobileDock(nav: HTMLElement) {
     if (event.persisted) resetLanding();
   }, { signal });
   nav.addEventListener('click', event => {
-    if (!enabled.matches || event.defaultPrevented || event.button !== 0 ||
+    if (!enabled.matches || reduced.matches || event.defaultPrevented || event.button !== 0 ||
         event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target instanceof Element ? event.target.closest('.ted-nav-link') : null;
     const pill = link?.querySelector<HTMLElement>('.ted-nav-highlight');
@@ -87,15 +88,60 @@ export function mountMobileDock(nav: HTMLElement) {
     lastY = scrollPosition();
     setCollapsed(false);
   }, { signal });
+  // Keep touch selection available when the WebGL lens cannot start.
+  let startX = 0;
+  let fallback = false;
+  let sliding = false;
+  let suppressUntil = 0;
   nav.addEventListener('pointerdown', event => {
-    if (event.isPrimary && event.button === 0) pointer = event.pointerId;
-  }, { passive: true, signal });
-  const releasePointer = (event: PointerEvent) => {
-    if (event.pointerId === pointer) pointer = null;
-  };
-  window.addEventListener('pointerup', releasePointer, { signal });
-  window.addEventListener('pointercancel', releasePointer, { signal });
-  window.addEventListener('blur', () => { pointer = null; }, { signal });
+    if (!enabled.matches || !event.isPrimary || event.button !== 0 || collapsed) return;
+    pointer = event.pointerId;
+    startX = event.clientX;
+    suppressUntil = 0;
+    fallback = reduced.matches || !nav.hasAttribute('data-lens-ready');
+  }, { signal });
+
+  window.addEventListener('pointermove', event => {
+    if (!fallback || pointer !== event.pointerId) return;
+    const dx = event.clientX - startX;
+    if (!sliding && Math.abs(dx) < 5) return;
+    sliding = true;
+    const bounds = active.getBoundingClientRect();
+    const left = links[0].getBoundingClientRect().left;
+    const right = links[links.length - 1].getBoundingClientRect().right - bounds.width;
+    const x = Math.max(left, Math.min(right, event.clientX - bounds.width / 2));
+    nav.style.setProperty('--finger-offset', (x - bounds.left) + 'px');
+  }, { signal });
+
+  function endGesture() {
+    pointer = null;
+    sliding = false;
+    fallback = false;
+    nav.style.removeProperty('--finger-offset');
+  }
+  window.addEventListener('pointerup', event => {
+    if (pointer !== event.pointerId) return;
+    const select = sliding;
+    endGesture();
+    if (!select) return;
+    suppressUntil = performance.now() + 400;
+    const target = links.find(link => {
+      const rect = link.getBoundingClientRect();
+      return event.clientX >= rect.left && event.clientX <= rect.right &&
+        event.clientY >= rect.top - 16 && event.clientY <= rect.bottom + 16;
+    });
+    if (target && target !== active) target.click();
+  }, { signal });
+  nav.addEventListener('click', event => {
+    if (event.isTrusted && event.detail && performance.now() < suppressUntil) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+  }, { capture: true, signal });
+  window.addEventListener('pointercancel', event => {
+    if (pointer === event.pointerId) endGesture();
+  }, { signal });
+  window.addEventListener('blur', endGesture, { signal });
   reopen.addEventListener('click', event => {
     setCollapsed(false);
     if (event.detail === 0) active?.focus({ preventScroll: true });
