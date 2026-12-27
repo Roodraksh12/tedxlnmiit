@@ -461,6 +461,9 @@ export function mountGlassLens(
       const near = insideDock ? nearest(localX(e), observeSelection ? y : my.x, dragOptions ?? undefined) : null
       if (near && !near.el.querySelector('[data-glass-highlight]')) {
         leaving = clearMotion && near.el instanceof HTMLAnchorElement
+        if (leaving && dock?.matches) {
+          root.style.setProperty('--dock-release-x', `${mx.x - near.x}px`)
+        }
         if (!(near.el instanceof HTMLAnchorElement)) {
           near.el.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0 }))
         }

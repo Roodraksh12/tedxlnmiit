@@ -8,18 +8,18 @@ import './Nav.css';
 import { activePath, navigation } from '../data/navigation';
 
 const mobileLinks = {
-  '/': [House, 'Home'],
-  '/theme': [Compass, 'Theme'],
-  '/past-speakers': [Mic, 'Past talks'],
-  '/team': [Users, 'Team'],
-  '/gallery': [Images, 'Gallery'],
-  '/campus-ambassador': [Megaphone, 'Campus'],
-  '/about': [Info, 'About'],
+  '/': House,
+  '/theme': Compass,
+  '/past-speakers': Mic,
+  '/team': Users,
+  '/gallery': Images,
+  '/campus-ambassador': Megaphone,
+  '/about': Info,
 };
 
 export default function Navbar({ pathname = '/' }) {
   const active = activePath(pathname);
-  const [ActiveIcon] = mobileLinks[active] ?? mobileLinks['/'];
+  const ActiveIcon = mobileLinks[active] ?? mobileLinks['/'];
   const [compact, setCompact] = useState(() => typeof window === 'undefined' || matchMedia('(max-width: 1199px)').matches);
   useEffect(() => {
     const dock = matchMedia('(max-width: 1199px)');
@@ -39,19 +39,18 @@ export default function Navbar({ pathname = '/' }) {
           <GlassLayer material="clear" swell={false} tint={navigationBarTint} optics={navigationBarOptics} disabled={compact} />
           <canvas className="ted-nav-lens" data-glass-route-lens="" aria-hidden="true" suppressHydrationWarning />
           {navigation.map(({ name, href }, index) => {
-            const [Icon, shortName] = mobileLinks[href];
+            const Icon = mobileLinks[href];
             const current = active === href;
             return (
               <a key={href} className="ted-nav-link" href={href} draggable={false} data-glass-option="" suppressHydrationWarning
-                data-astro-prefetch={current ? undefined : "hover"}
+                data-astro-prefetch={current ? undefined : "viewport"}
                 aria-label={name} aria-current={current ? 'page' : undefined}
                 style={{ '--dock-index': index }}>
                 <span className="ted-nav-option-art">
                   <span className="ted-nav-highlight" data-glass-highlight={current ? '' : undefined} data-glass-skip="" aria-hidden="true" />
                   <span className="ted-nav-desktop-label">{name}</span>
                   <span className="ted-nav-mobile-label" aria-hidden="true">
-                    <Icon size={17} strokeWidth={1.7} />
-                    <span className="ted-nav-mobile-short">{shortName}</span>
+                    <Icon size={22} strokeWidth={1.85} />
                   </span>
                 </span>
               </a>

@@ -7,6 +7,32 @@ export function mountMobileDock(nav: HTMLElement) {
   const enabled = matchMedia('(max-width: 1199px) and (prefers-reduced-motion: no-preference)');
   const listeners = new AbortController();
   const { signal } = listeners;
+  let landing: Animation | undefined;
+  function resetLanding() {
+    landing?.cancel();
+    nav.removeAttribute('data-dock-landing');
+    nav.querySelector('[data-landing]')?.removeAttribute('data-landing');
+    nav.style.removeProperty('--dock-release-x');
+  }
+  window.addEventListener('pageshow', resetLanding, { signal });
+  nav.addEventListener('click', event => {
+    if (!enabled.matches || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target instanceof Element ? event.target.closest('.ted-nav-link') : null;
+    const pill = link?.querySelector<HTMLElement>('.ted-nav-highlight');
+    if (!link || !pill || link === active) return;
+    const dragging = nav.hasAttribute('data-glass-drag-select');
+    if (!dragging && document.documentElement.dataset.motion === 'full') return;
+    const offset = dragging ? nav.style.getPropertyValue('--dock-release-x') :
+      `${active.getBoundingClientRect().left - link.getBoundingClientRect().left}px`;
+    resetLanding();
+    nav.dataset.dockLanding = '';
+    link.setAttribute('data-landing', '');
+    landing = pill.animate([
+      { transform: `translateX(${offset || '0px'}) scale(${dragging ? 1.12 : 1})` },
+      { transform: 'translateX(0) scale(1)' },
+    ], { duration: dragging ? 150 : 210, easing: 'cubic-bezier(.2,.78,.24,1)' });
+  }, { signal });
   const scroller = document.scrollingElement ?? document.documentElement;
   const scrollPosition = () => Math.max(0, Math.min(window.scrollY, scroller.scrollHeight - scroller.clientHeight));
   let lastY = scrollPosition();
@@ -73,6 +99,7 @@ export function mountMobileDock(nav: HTMLElement) {
   }, { signal });
 
   return () => {
+    resetLanding();
     listeners.abort();
     cancelAnimationFrame(frame);
     setCollapsed(false);
