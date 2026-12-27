@@ -288,7 +288,8 @@ export function mountGlassLens(
       const compact = dock?.matches
       const padTop = Math.round(tall * 0.3 + 6)
       const padBottom = Math.round(tall * 1.1 + 8)
-      const box = light() ? null : root.getBoundingClientRect()
+      // The phone dock renders a small region even when the page uses light motion.
+      const box = compact || !light() ? root.getBoundingClientRect() : null
       // The optics follow the lens's own height, so they scale as it changes size.
       const unit = mh.x / OPTION_UNITS
       const swell = 1 + TRAVEL_H * p

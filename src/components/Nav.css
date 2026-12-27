@@ -191,13 +191,6 @@
   }
   .ted-nav-actions { margin-left: auto; }
 }
-@media (max-width: 1199px) {
-  html[data-motion="light"] .ted-nav-links::before {
-    background: linear-gradient(#1b171bd9, #100d11e6);
-    backdrop-filter: blur(7px);
-    -webkit-backdrop-filter: blur(7px);
-  }
-}
 @media (max-width: 1199px) and (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
   html[data-mobile-tab-transition] { view-transition-name: none; }
