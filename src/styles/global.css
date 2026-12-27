@@ -2,6 +2,43 @@
 
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/poppins-latin-300-normal.woff2') format('woff2');
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/poppins-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/poppins-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/poppins-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Poppins';
+  src: url('/fonts/poppins-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Bebas Neue';
+  src: url('/fonts/bebas-neue-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   --site-background: #070609;
   --site-header-height: 88px;
@@ -33,13 +70,13 @@ html {
 
 .site-page { padding-top: var(--site-header-height); }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.ticket-entry, [data-page-reload="holding"]) .site-page > main:not(:has([data-about-entrance], [data-north-hero])),
+  html:not(.ticket-entry, [data-page-reload="holding"]) .site-page > main:not(:has([data-north-hero])),
   html:not(.ticket-entry, [data-page-reload="holding"]) .north-layout {
-    animation: site-content-enter 420ms cubic-bezier(.2,.7,.3,1);
+    animation: site-content-enter 230ms cubic-bezier(.2,.75,.25,1);
   }
 }
 @keyframes site-content-enter {
-  from { opacity: .35; translate: 0 18px; }
+  from { opacity: .82; translate: 0 6px; }
   to { opacity: 1; translate: 0 0; }
 }
 .ticket-navigation-veil { position: fixed; inset: 0; z-index: 60; background: #080808; pointer-events: none; opacity: 0; }

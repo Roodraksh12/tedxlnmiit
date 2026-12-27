@@ -40,7 +40,7 @@ const About = () => {
   ];
 
   return (
-    <div className="w-full" data-about-entrance>
+    <div className="w-full">
       {sections.map((sec) => (
         <section
           key={sec.id}
@@ -49,7 +49,7 @@ const About = () => {
           <div className="absolute inset-0" />
 
           <motion.div
-            initial={{ opacity: 0, y: 50 }}
+            initial={sec.id === 1 ? false : { opacity: 0, y: 50 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, ease: 'easeInOut' }}
             viewport={{ once: true }}
