@@ -34,7 +34,8 @@ export default function Navbar({ pathname = '/' }) {
         <a className="ted-brand" href="/" aria-label="TEDxLNMIIT home" data-glass-skip="">
           <img src="/images/logo-white2.webp" alt="TEDxLNMIIT" width="180" height="60" />
         </a>
-        <nav className="ted-nav-links" aria-label="Main navigation" data-glass-host="" suppressHydrationWarning>
+        <nav className="ted-nav-links" aria-label="Main navigation" data-glass-host=""
+          style={{ '--dock-count': navigation.length }} suppressHydrationWarning>
           <GlassLayer material="clear" swell={false} tint={navigationBarTint} optics={navigationBarOptics} disabled={compact} />
           <canvas className="ted-nav-lens" data-glass-route-lens="" aria-hidden="true" suppressHydrationWarning />
           {navigation.map(({ name, href }, index) => {

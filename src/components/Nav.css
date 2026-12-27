@@ -94,7 +94,7 @@
     width: min(calc(100% - 12px), 510px);
     margin-inline: auto;
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--dock-count), minmax(0, 1fr));
     gap: 0;
     background: none;
     border-color: transparent;
