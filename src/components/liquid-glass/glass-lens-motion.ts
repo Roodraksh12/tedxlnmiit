@@ -292,11 +292,11 @@ export function mountGlassLens(
       const box = compact || !light() ? root.getBoundingClientRect() : null
       // The optics follow the lens's own height, so they scale as it changes size.
       const unit = mh.x / OPTION_UNITS
-      const swell = 1 + TRAVEL_H * p
+      // Keep the dock's aspect ratio throughout the spring, including overshoot.
+      // A taller swell makes narrow tabs round out into a circle.
+      const swell = 1 + (compact ? TRAVEL_W : TRAVEL_H) * p
       const hy = (mh.x / 2) * swell
-      // Narrow tabs should still expand into a horizontal capsule during a drag.
-      const halfWidth = (mw.x / 2) * (1 + TRAVEL_W * p)
-      const hx = clearMotion ? Math.max(halfWidth, hy) : halfWidth
+      const hx = (mw.x / 2) * (1 + TRAVEL_W * p)
       const bevel = lerp(OPTION_UNITS * 0.42, 62 * OPTICS, pc)
       const pill = target.r === null
       // The highlight's corners, growing with the glass; a pill stays a pill.
@@ -337,7 +337,8 @@ export function mountGlassLens(
               engine.wake()
             })
           },
-          refract: lerp(6, 37, pc) * OPTICS * lerp(0.06, 1, pc),
+          // Keep the rim from folding the stacked icon and label back over themselves.
+          refract: lerp(6, compact ? 12 : 37, pc) * OPTICS * lerp(0.06, 1, pc),
           magnify: 0.12 * pc,
           dispersion: 0.12 * pc,
           blurCenter: lerp(0.35, 4, frost),
