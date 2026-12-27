@@ -9,6 +9,7 @@ function initTicketInvite() {
   const dot = invite.querySelector<HTMLElement>('.ticket-dot')!;
   const reveal = invite.querySelector<HTMLElement>('.ticket-reveal')!;
   const ticket = invite.querySelector<HTMLElement>('.admission-ticket')!;
+  ticket.classList.add('offer-ready');
   let offerPlayed = false;
   const playOffer = () => {
     if (offerPlayed) return;

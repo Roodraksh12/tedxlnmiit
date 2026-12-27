@@ -4,112 +4,86 @@
 .admission-main h3{margin:34px 0 30px;font-size:clamp(34px,4.8vw,66px);line-height:.96;letter-spacing:-.065em;font-weight:800;color:var(--ticket-ink)}
 .admission-meta{display:flex;gap:40px;margin-top:auto}.admission-meta span,.admission-serial,.admission-price>span{font:9px/1.5 ui-monospace,monospace;letter-spacing:.13em}.admission-meta p{font-size:13px;font-weight:600;margin-top:5px}.admission-serial{margin-top:24px;font-size:8px;opacity:.75}
 .admission-stub{display:flex;flex-direction:column;justify-content:space-between;border-left:1px dashed #10060880;padding:30px 24px 26px;min-width:0}
-.admission-price-values{display:grid;grid-template-areas:"price";justify-content:start;margin:10px 0 2px;font-size:76px;line-height:.95;font-weight:800;letter-spacing:-.075em;font-variant-numeric:tabular-nums}.admission-price-values>span{grid-area:price;display:block;white-space:nowrap}.admission-price-values>span>span{font-size:34px;vertical-align:top;line-height:1.2;margin-right:4px;letter-spacing:-.04em}
 .admission-actions p{font-size:10px;margin:22px 0 8px}.admission-actions button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;width:100%;text-align:left;padding:12px;background:var(--ticket-paper);color:var(--ticket-ink);font-size:11px;font-weight:700;text-decoration:none;transition:background .2s}.admission-actions button+button{margin-top:8px;background:transparent;border:1px solid #10060870}.admission-actions button:hover{background:#fff}.admission-actions button:focus-visible{outline:3px solid var(--ticket-ink);outline-offset:3px}
 @media(min-width:1500px){.admission-main h3{font-size:70px}}
-@media(max-width:700px){.admission-ticket{grid-template-columns:1fr;min-height:0;mask:radial-gradient(circle 9px at 0 57%,transparent 98%,#000) left,radial-gradient(circle 9px at 100% 57%,transparent 98%,#000) right;mask-size:51% 100%;mask-repeat:no-repeat}.admission-main{padding:24px 24px 18px;min-height:250px}.admission-topline{font-size:8px;letter-spacing:.03em}.admission-main h3{font-size:clamp(32px,8.7vw,58px);margin:28px 0 24px}.admission-meta{gap:28px}.admission-meta p{font-size:12px}.admission-serial{display:none}.admission-stub{border-left:0;border-top:1px dashed #10060880;display:grid;grid-template-columns:105px minmax(0,1fr);gap:18px;padding:20px 24px 24px;min-height:180px}.admission-price>span{font-size:8px;letter-spacing:.06em}.admission-price-values{font-size:56px;margin-top:12px}.admission-price-values>span>span{font-size:23px}.admission-actions p{margin:0 0 8px;font-size:9px}.admission-actions button{font-size:10px;padding:10px;line-height:1.3}}
+@media(max-width:700px){.admission-ticket{grid-template-columns:1fr;min-height:0;mask:radial-gradient(circle 9px at 0 57%,transparent 98%,#000) left,radial-gradient(circle 9px at 100% 57%,transparent 98%,#000) right;mask-size:51% 100%;mask-repeat:no-repeat}.admission-main{padding:24px 24px 18px;min-height:250px}.admission-topline{font-size:8px;letter-spacing:.03em}.admission-main h3{font-size:clamp(32px,8.7vw,58px);margin:28px 0 24px}.admission-meta{gap:28px}.admission-meta p{font-size:12px}.admission-serial{display:none}.admission-stub{border-left:0;border-top:1px dashed #10060880;display:grid;grid-template-columns:105px minmax(0,1fr);gap:18px;padding:20px 24px 24px;min-height:180px}.admission-price>span{font-size:8px;letter-spacing:.06em}.admission-actions p{margin:0 0 8px;font-size:9px}.admission-actions button{font-size:10px;padding:10px;line-height:1.3}}
 @media(prefers-reduced-motion:reduce){.admission-actions button{transition:none}}
 
+.admission-offer {
+  width:fit-content;
+  margin:10px 0 7px;
+  padding:5px 9px;
+  background:var(--ticket-ink);
+  color:var(--ticket-paper);
+  border-radius:3px;
+  font:700 10px/1.2 ui-monospace,monospace;
+  letter-spacing:.12em;
+  transform:rotate(-3deg);
+}
 .admission-price-values {
-  --sale-price-size:76px;
-  --sale-currency-size:34px;
   position:relative;
-  box-sizing:border-box;
-  padding-top:32px;
-  min-height:112px;
-  display:flex;
-  flex-direction:column;
-  align-items:flex-start;
-  gap:7px;
+  padding-top:26px;
+  font-size:clamp(56px,7vw,76px);
+  line-height:1.05;
+  font-weight:800;
+  letter-spacing:-.075em;
+  font-variant-numeric:tabular-nums;
 }
-@media (max-width:700px) {
-  .admission-price-values { --sale-price-size:56px; --sale-currency-size:23px; min-height:90px; }
-}
-.admission-price-values .admission-old-price {
+.admission-old-price {
   position:absolute;
   top:0;
   left:0;
-  display:block;
-  font-size:23px;
-  line-height:1.1;
-  font-weight:600;
-  letter-spacing:-.04em;
   text-decoration:none;
-  transform-origin:left center;
+  transform-origin:top left;
+  transform:scale(.31);
 }
-.admission-price-values .admission-old-price::after {
+.admission-old-price::after {
   content:"";
   position:absolute;
-  left:0;
-  right:0;
-  top:52%;
-  height:2px;
+  inset:48% -2% auto;
+  height:.065em;
   background:currentColor;
-  transform:rotate(-8deg) scaleX(1);
-  transform-origin:left center;
+  transform:rotate(-9deg);
 }
-.admission-price-values .admission-old-price > span {
-  font-size:inherit;
-  line-height:1.2;
+.admission-new-price { display:flex; overflow:hidden; }
+.admission-new-price span:first-child,.admission-old-price span {
+  font-size:.46em;
+  line-height:1.35;
+  vertical-align:top;
+  margin-right:.12em;
+  letter-spacing:0;
 }
-.admission-price-values .admission-new-price {
-  opacity:1;
-  transform:none;
+@media(max-width:700px) {
+  .admission-price-values { font-size:48px; padding-top:20px; }
+  .admission-old-price { transform:scale(.38); }
 }
-.admission-offer {
-  margin-top:10px;
-  font:700 10px/1.2 ui-monospace,monospace;
-  letter-spacing:.12em;
+@media(prefers-reduced-motion:no-preference) {
+  .offer-ready:not(.is-offer-visible) .admission-old-price { transform:translateY(24px); }
+  .offer-ready:not(.is-offer-visible) :is(.admission-offer,.admission-new-price),
+  .offer-ready:not(.is-offer-visible) .admission-old-price::after { opacity:0; }
+  .is-offer-visible .admission-old-price { animation:price-lift .46s .46s cubic-bezier(.22,.85,.2,1) backwards; }
+  .is-offer-visible .admission-old-price::after { animation:price-strike .24s .18s ease-out backwards; }
+  .is-offer-visible .admission-offer { animation:offer-stamp .48s .63s ease-out backwards; }
+  .is-offer-visible .admission-new-price span { animation:price-rise .52s .71s cubic-bezier(.2,.8,.25,1) backwards; }
+  .is-offer-visible .admission-new-price span:nth-child(2) { animation-delay:.76s; }
+  .is-offer-visible .admission-new-price span:nth-child(3) { animation-delay:.82s; }
+  .is-offer-visible .admission-new-price span:nth-child(4) { animation-delay:.88s; }
 }
-@media (prefers-reduced-motion:no-preference) {
-  .admission-price-values .admission-old-price {
-    left:0;
-    top:50%;
-    transform-origin:center center;
-    font-size:var(--sale-price-size);
-    font-weight:800;
-    letter-spacing:-.075em;
-    line-height:.95;
-    transform:translate(0, -50%);
-  }
-  .admission-price-values .admission-old-price > span {
-    font-size:var(--sale-currency-size);
-    vertical-align:top;
-    margin-right:4px;
-  }
-  .admission-price-values .admission-old-price::after {
-    transform:rotate(-8deg) scaleX(0);
-  }
-  .admission-price-values .admission-new-price {
-    opacity:0;
-    transform:translateY(10px) scale(.94);
-  }
-  .admission-ticket.is-offer-visible .admission-old-price {
-    animation:ticket-original-price .4s ease-in-out .8s both;
-  }
-  .admission-ticket.is-offer-visible .admission-old-price > span {
-    animation:ticket-original-currency .4s ease-in-out .8s both;
-  }
-  .admission-ticket.is-offer-visible .admission-old-price::after {
-    animation:ticket-draw-slash .3s ease-out .45s both;
-  }
-  .admission-ticket.is-offer-visible .admission-new-price {
-    animation:ticket-sale-price .4s cubic-bezier(.2,.8,.2,1) 1.15s both;
-  }
+@keyframes price-strike {
+  from { clip-path:inset(0 100% 0 0); }
+  to { clip-path:inset(0); }
 }
-@keyframes ticket-original-price {
-  0% { left:0; top:50%; font-size:var(--sale-price-size); font-weight:800; letter-spacing:-.075em; line-height:.95; transform:translate(0, -50%); }
-  100% { left:0; top:0; font-size:23px; font-weight:600; letter-spacing:-.04em; line-height:1.1; transform:translate(0, 0); }
+@keyframes price-lift {
+  from { transform:translateY(24px) scale(1); }
 }
-@keyframes ticket-draw-slash {
-  from { transform:rotate(-8deg) scaleX(0); }
-  to { transform:rotate(-8deg) scaleX(1); }
+@keyframes price-rise {
+  from { transform:translateY(108%); }
+  68% { transform:translateY(-5%); }
+  86% { transform:translateY(2%); }
+  to { transform:none; }
 }
-@keyframes ticket-original-currency {
-  from { font-size:var(--sale-currency-size); vertical-align:top; }
-  to { font-size:23px; vertical-align:baseline; }
-}
-@keyframes ticket-sale-price {
-  from { opacity:0; transform:translateY(10px) scale(.94); }
-  to { opacity:1; transform:translateY(0) scale(1); }
+@keyframes offer-stamp {
+  from { opacity:0; transform:rotate(-14deg) scale(1.55); }
+  42% { opacity:1; transform:rotate(-2deg) scale(.93); }
+  68% { transform:rotate(-4deg) scale(1.04); }
 }
