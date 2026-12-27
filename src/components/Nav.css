@@ -129,7 +129,6 @@
   }
   .ted-nav-link {
     min-width: 0;
-    min-height: 50px;
     padding-inline: 0;
   }
   .ted-nav-option-art {
@@ -166,7 +165,7 @@
       calc(100% - var(--dock-compact-size)) 0 0 round 999px);
   }
   .ted-nav-links[data-dock-collapsed] .ted-nav-option-art {
-    transform: translate(calc(var(--dock-index) * -93%), 7px);
+    transform: translate(calc(var(--dock-index) * -93%), 4px);
     opacity: 0;
     transition: transform var(--dock-duration) var(--dock-ease), opacity 150ms ease-in-out;
   }

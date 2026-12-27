@@ -54,18 +54,20 @@ const svgCache = new WeakMap<Element, Map<string, HTMLImageElement>>()
 function drawSvg(ctx: CanvasRenderingContext2D, el: SVGSVGElement, color: string, x: number, y: number, w: number, h: number, redraw: () => void) {
   let byColor = svgCache.get(el)
   if (!byColor) svgCache.set(el, (byColor = new Map()))
-  let img = byColor.get(color)
+  const scale = Math.max(1, ctx.getTransform().a)
+  const key = `${color}:${w}:${h}:${scale}`
+  let img = byColor.get(key)
   if (!img) {
     const clone = el.cloneNode(true) as SVGSVGElement
     clone.removeAttribute('class')
     clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg')
-    clone.setAttribute('width', String(w))
-    clone.setAttribute('height', String(h))
+    clone.setAttribute('width', String(Math.ceil(w * scale)))
+    clone.setAttribute('height', String(Math.ceil(h * scale)))
     clone.style.color = color
     img = new Image()
     img.onload = redraw
     img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(new XMLSerializer().serializeToString(clone))}`
-    byColor.set(color, img)
+    byColor.set(key, img)
   }
   if (img.complete && img.naturalWidth) ctx.drawImage(img, x, y, w, h)
 }
@@ -284,14 +286,16 @@ export function mountGlassLens(
       // Room for the larger of the lens and its target: it may travel between sizes.
       const tall = Math.max(target.h, mh.x)
       const compact = dock?.matches
-      const padTop = compact ? 14 : Math.round(tall * 0.3 + 6)
-      const padBottom = compact ? 24 : Math.round(tall * 1.1 + 8)
-      const box = compact ? null : root.getBoundingClientRect()
+      const padTop = Math.round(tall * 0.3 + 6)
+      const padBottom = Math.round(tall * 1.1 + 8)
+      const box = light() ? null : root.getBoundingClientRect()
       // The optics follow the lens's own height, so they scale as it changes size.
       const unit = mh.x / OPTION_UNITS
       const swell = 1 + TRAVEL_H * p
-      const hx = (mw.x / 2) * (1 + TRAVEL_W * p)
       const hy = (mh.x / 2) * swell
+      // Narrow tabs should still expand into a horizontal capsule during a drag.
+      const halfWidth = (mw.x / 2) * (1 + TRAVEL_W * p)
+      const hx = clearMotion ? Math.max(halfWidth, hy) : halfWidth
       const bevel = lerp(OPTION_UNITS * 0.42, 62 * OPTICS, pc)
       const pill = target.r === null
       // The highlight's corners, growing with the glass; a pill stays a pill.
@@ -301,7 +305,8 @@ export function mountGlassLens(
         top: -padTop,
         width: root.offsetWidth + 2 * padX,
         height: root.offsetHeight + padTop + padBottom,
-        maxDpr: light() ? 1 : compact ? 1.25 : 1.5,
+        // The dock uses a narrow render region. Keep its small labels sharp on high-DPI phones.
+        maxDpr: compact ? 2 : light() ? 1 : 1.5,
         narrowRender: clearMotion,
         unit,
         cx: padX + mx.x,
@@ -338,9 +343,9 @@ export function mountGlassLens(
           blurEdge: lerp(2.2, 4, frost),
           frost,
         },
-        cursorLight: !compact,
+        cursorLight: true,
         // What the lens's rim mirrors while it travels (clear): the page around the options.
-        reflection: box && !light() ? {
+        reflection: box ? {
           height: tall,
           paint: (around, reach) => {
             drawAround(around, document.body, { left: box.left - padX, top: box.top - padTop, width: root.offsetWidth + 2 * padX, height: root.offsetHeight + padTop + padBottom }, reach, {
