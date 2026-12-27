@@ -106,9 +106,9 @@
     position: absolute;
     z-index: -1;
     inset: -1px;
-    background: linear-gradient(150deg, #35343980, #16161a99 64%, #28272c80);
-    backdrop-filter: blur(24px) saturate(1.45);
-    -webkit-backdrop-filter: blur(24px) saturate(1.45);
+    background: linear-gradient(150deg, #3534394d, #14141966 64%, #28272c52);
+    backdrop-filter: blur(30px) saturate(1.65) brightness(.84);
+    -webkit-backdrop-filter: blur(30px) saturate(1.65) brightness(.84);
     pointer-events: none;
     clip-path: inset(0 round 999px);
     transition: clip-path var(--dock-duration) var(--dock-ease);
@@ -142,8 +142,7 @@
   }
   .ted-nav-reopen {
     position: absolute;
-    inset: auto auto -1px 50%;
-    transform: translateX(-50%);
+    inset: auto auto -1px -1px;
     z-index: 3;
     display: grid;
     place-items: center;
@@ -163,10 +162,10 @@
   .ted-nav-links[data-dock-collapsed] { pointer-events: none; }
   .ted-nav-links[data-dock-collapsed]::before {
     clip-path: inset(calc(100% - var(--dock-compact-size))
-      calc(50% - var(--dock-compact-size) / 2) 0 round 999px);
+      calc(100% - var(--dock-compact-size)) 0 0 round 999px);
   }
   .ted-nav-links[data-dock-collapsed] .ted-nav-option-art {
-    transform: translate(calc(((var(--dock-count) - 1) / 2 - var(--dock-index)) * 100%), 5px) scale(.76);
+    transform: translate(calc(17px - 50% - var(--dock-index) * 100%), 5px) scale(.76);
     opacity: 0;
     transition: transform var(--dock-duration) var(--dock-ease), opacity 150ms ease-in-out;
   }
@@ -174,7 +173,7 @@
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
-    transition: opacity 120ms ease-out 60ms;
+    transition: opacity 160ms ease-out 125ms;
   }
   .ted-nav-links .ted-nav-highlight {
     background: linear-gradient(145deg, #ffffff14, transparent) #ffffff1c;
@@ -184,6 +183,15 @@
   .ted-nav-links[data-dock-landing] .ted-nav-link [data-glass-highlight] { opacity: 0; }
   .ted-nav-links[data-dock-landing] [data-landing] .ted-nav-highlight { opacity: 1; }
   .ted-nav-links[data-dock-landing] [data-landing] { color: white; }
+  .ted-nav-links [data-landing] .ted-nav-highlight {
+    animation: dock-land 260ms cubic-bezier(.18,.78,.22,1) var(--landing-delay, 0ms) backwards;
+  }
+  .ted-nav-links[data-dock-drag] [data-landing] .ted-nav-highlight { animation-duration: 180ms; }
+  @keyframes dock-land {
+    from { transform: translateX(var(--landing-x)) scale(var(--landing-scale, 1)); }
+    to { transform: translateX(0) scale(1); }
+  }
+  .ted-nav-mobile-label { filter: drop-shadow(0 1px 2px #0008); }
   .ted-nav-link[aria-current] svg { stroke-width: 2.35; }
   .ted-nav-desktop-label { display: none; }
   .ted-nav-mobile-label {

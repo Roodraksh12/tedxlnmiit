@@ -111,14 +111,15 @@ const { title = "Default Title", description = "Default Description", showFooter
               event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
               preference.matches) return;
           const mobile = mobileDock.matches;
-          if (nav.hasAttribute('data-glass-drag-select')) {
+          const drag = nav.hasAttribute('data-glass-drag-select');
+          if (drag) {
             outgoingTab = undefined;
             activeTransition?.skipTransition();
-            return;
+            if (!mobile) return;
           }
           // Keep the live glass interaction on phones without compositing a
           // second page snapshot over the fixed, blurred dock on lighter devices.
-          const native = mobile && root.dataset.motion === 'full';
+          const native = mobile && !drag && root.dataset.motion === 'full';
           if (native) {
             activeTransition?.skipTransition();
             outgoingTab = {
@@ -128,7 +129,8 @@ const { title = "Default Title", description = "Default Description", showFooter
           }
           try {
             sessionStorage.setItem('tedx-glass-arrival', JSON.stringify({
-              from, to: link.pathname, at: Date.now(), native,
+              from, to: link.pathname, at: Date.now(), native, drag,
+              offset: parseFloat(nav.style.getPropertyValue('--landing-x')),
             }));
           } catch {}
         });
@@ -156,6 +158,20 @@ const { title = "Default Title", description = "Default Description", showFooter
         if (entry && Date.now() - entry.at < 5000 && normalize(entry.to) === normalize(location.pathname) &&
             !matchMedia('(prefers-reduced-motion: reduce)').matches) {
           const origin = [...document.querySelectorAll('.ted-nav-link')].find(link => link.getAttribute('href') === entry.from);
+          // Resume a fast navigation at the outgoing pill's elapsed time.
+          const elapsed = Date.now() - entry.at;
+          if (!entry.native && Number.isFinite(entry.offset) && elapsed >= 0 &&
+              elapsed < (entry.drag ? 180 : 260) && matchMedia('(max-width: 1199px)').matches) {
+            const current = document.querySelector('.ted-nav-link[aria-current="page"]');
+            const nav = current?.closest('nav');
+            if (nav) {
+              nav.toggleAttribute('data-dock-drag', entry.drag);
+              nav.style.setProperty('--landing-x', entry.offset + 'px');
+              nav.style.setProperty('--landing-scale', entry.drag ? '1.12' : '1');
+              nav.style.setProperty('--landing-delay', -elapsed + 'ms');
+              current.setAttribute('data-landing', '');
+            }
+          }
           if (origin && !entry.native && !matchMedia('(max-width: 1199px)').matches) {
             const root = document.documentElement;
             root.dataset.navArrival = 'pending';

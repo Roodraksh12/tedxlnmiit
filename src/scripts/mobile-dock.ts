@@ -7,14 +7,18 @@ export function mountMobileDock(nav: HTMLElement) {
   const enabled = matchMedia('(max-width: 1199px) and (prefers-reduced-motion: no-preference)');
   const listeners = new AbortController();
   const { signal } = listeners;
-  let landing: Animation | undefined;
   function resetLanding() {
-    landing?.cancel();
+    nav.removeAttribute('data-dock-drag');
+    nav.style.removeProperty('--landing-x');
+    nav.style.removeProperty('--landing-scale');
+    nav.style.removeProperty('--landing-delay');
     nav.removeAttribute('data-dock-landing');
     nav.querySelector('[data-landing]')?.removeAttribute('data-landing');
     nav.style.removeProperty('--dock-release-x');
   }
-  window.addEventListener('pageshow', resetLanding, { signal });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) resetLanding();
+  }, { signal });
   nav.addEventListener('click', event => {
     if (!enabled.matches || event.defaultPrevented || event.button !== 0 ||
         event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -28,10 +32,9 @@ export function mountMobileDock(nav: HTMLElement) {
     resetLanding();
     nav.dataset.dockLanding = '';
     link.setAttribute('data-landing', '');
-    landing = pill.animate([
-      { transform: `translateX(${offset || '0px'}) scale(${dragging ? 1.12 : 1})` },
-      { transform: 'translateX(0) scale(1)' },
-    ], { duration: dragging ? 150 : 210, easing: 'cubic-bezier(.2,.78,.24,1)' });
+    nav.toggleAttribute('data-dock-drag', dragging);
+    nav.style.setProperty('--landing-x', offset || '0px');
+    nav.style.setProperty('--landing-scale', dragging ? '1.12' : '1');
   }, { signal });
   const scroller = document.scrollingElement ?? document.documentElement;
   const scrollPosition = () => Math.max(0, Math.min(window.scrollY, scroller.scrollHeight - scroller.clientHeight));
