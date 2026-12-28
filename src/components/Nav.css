@@ -5,7 +5,20 @@
   z-index: 50;
   padding-inline: clamp(24px, 3.5vw, 72px);
 }
-/* No strip behind the header: the logo, the glass pill and the ticket button float over the page. */
+@media (max-width: 1199px) {
+  .ted-nav-header::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 -32px;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(#0b090df5, #0b090de6 var(--site-header-height), transparent);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    -webkit-mask-image: linear-gradient(black var(--site-header-height), transparent);
+    mask-image: linear-gradient(black var(--site-header-height), transparent);
+  }
+}
 .ted-nav-header { pointer-events: none; }
 .ted-brand, .ted-nav-links, .ted-nav-actions { pointer-events: auto; }
 .ted-nav-inner {
