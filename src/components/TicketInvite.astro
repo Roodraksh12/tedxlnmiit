@@ -65,7 +65,27 @@ import Ticket from './Ticket.jsx';
 .registration-pay:hover{background:#c90023}
 .registration-pay:focus-visible{outline:2px solid white;outline-offset:3px}
 .native-registration input,.native-registration select{width:100%;padding:10px;background:#211a20;color:#fff;border:1px solid #ffffff45;border-radius:6px}
-.native-registration .native-submit{font-size:1rem;color:#c7bfc7;border:1px solid #ffffff30;border-radius:8px;cursor:pointer}.native-registration .native-submit:disabled{cursor:default}
+.native-registration .native-submit {
+  min-height: 52px;
+  padding: 14px 20px;
+  border: 0;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  background: var(--color-tedx);
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 4px 14px #ea002833;
+}
+.native-submit:enabled:hover { background: #d40024; }
+.native-submit:enabled:active { background: #b90020; }
+.native-submit:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.native-registration .native-submit:disabled {
+  background: #332e33;
+  color: #c7bfc7;
+  box-shadow: none;
+  cursor: default;
+}
 @media(max-width:600px){.ticket-registration{width:calc(100% - 16px);max-height:calc(100dvh - 16px);padding:12px}.ticket-registration header{top:-12px;margin:-12px -12px 12px;padding:12px}.native-registration{gap:12px}.native-registration fieldset{grid-template-columns:1fr;gap:12px;padding:12px}}
 .ticket-invite { --nav-space:var(--site-header-height); --stage-height:calc(100svh - var(--nav-space)); position:relative; width:100%; isolation:isolate; color:#f5f2eb; }
 .ticket-invite-stage { position:relative; display:flex; align-items:center; justify-content:center; min-height:620px; padding:60px 24px; overflow:clip; }
