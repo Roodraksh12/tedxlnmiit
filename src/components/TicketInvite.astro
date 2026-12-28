@@ -23,7 +23,7 @@ import Ticket from './Ticket.jsx';
     <button type="button" data-close-registration aria-label="Close registration" autofocus>×</button>
   </header>
   <form id="native-registration" class="native-registration" method="dialog">
-    <p role="status">Preview only. Registration submission is disabled.</p>
+    <p role="status">Checking registration availability…</p>
     <fieldset>
       <legend>Attendee details</legend>
       <label>Full name <input name="name" autocomplete="name" required /></label>
@@ -65,7 +65,7 @@ import Ticket from './Ticket.jsx';
 .registration-pay:hover{background:#c90023}
 .registration-pay:focus-visible{outline:2px solid white;outline-offset:3px}
 .native-registration input,.native-registration select{width:100%;padding:10px;background:#211a20;color:#fff;border:1px solid #ffffff45;border-radius:6px}
-.native-registration .native-submit{font-size:1rem;color:#c7bfc7;border:1px solid #ffffff30;border-radius:8px;cursor:default}
+.native-registration .native-submit{font-size:1rem;color:#c7bfc7;border:1px solid #ffffff30;border-radius:8px;cursor:pointer}.native-registration .native-submit:disabled{cursor:default}
 @media(max-width:600px){.ticket-registration{width:calc(100% - 16px);max-height:calc(100dvh - 16px);padding:12px}.ticket-registration header{top:-12px;margin:-12px -12px 12px;padding:12px}.native-registration{gap:12px}.native-registration fieldset{grid-template-columns:1fr;gap:12px;padding:12px}}
 .ticket-invite { --nav-space:var(--site-header-height); --stage-height:calc(100svh - var(--nav-space)); position:relative; width:100%; isolation:isolate; color:#f5f2eb; }
 .ticket-invite-stage { position:relative; display:flex; align-items:center; justify-content:center; min-height:620px; padding:60px 24px; overflow:clip; }
@@ -122,7 +122,54 @@ if (registration && title && nativeForm) {
   const emailLabel = nativeForm.querySelector('[data-registration-email-label]');
   const instituteFields = nativeForm.querySelectorAll<HTMLElement>('[data-lnmiit-only]');
   let audience: string | undefined;
-  nativeForm.addEventListener('submit', event => event.preventDefault());
+  const submit = nativeForm.querySelector<HTMLButtonElement>('.native-submit')!;
+  const status = nativeForm.querySelector<HTMLElement>('[role="status"]')!;
+  let available = false;
+  let pending = false;
+  fetch('/api/registrations').then(response => response.json()).then(data => {
+    available = data.enabled === true;
+    submit.disabled = !available;
+    status.textContent = available ? '' : 'Registration is currently unavailable.';
+  }).catch(() => { status.textContent = 'Registration is currently unavailable.'; });
+
+  nativeForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!available || pending || !audience) return;
+    const form = new FormData(nativeForm);
+    const screenshot = form.get('paymentScreenshot');
+    if (!(screenshot instanceof File) || screenshot.size > 3000000 || !screenshot.size) {
+      status.textContent = 'Choose a payment screenshot up to 3 MB.';
+      return;
+    }
+    pending = submit.disabled = true;
+    status.textContent = 'Saving your registration…';
+    try {
+      const paymentScreenshot = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = reject;
+        reader.readAsDataURL(screenshot);
+      });
+      const response = await fetch('/api/registrations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...Object.fromEntries(form), audience, paymentScreenshot }),
+      });
+      if (response.status === 201) {
+        nativeForm.reset();
+        status.textContent = 'Registration received. Your payment is pending verification.';
+      } else if (response.status === 409) {
+        status.textContent = 'This payment reference is already registered.';
+      } else {
+        status.textContent = 'Unable to save your details. Check your entries and try again.';
+      }
+    } catch {
+      status.textContent = 'Connection interrupted. Retry with the same payment reference.';
+    } finally {
+      pending = submit.disabled = false;
+      status.scrollIntoView({ block: 'nearest' });
+    }
+  });
   registration.querySelector('[data-close-registration]')?.addEventListener('click', () => registration.close());
   registration.addEventListener('close', () => {
     for (const choice of choices) choice.setAttribute('aria-expanded', 'false');
