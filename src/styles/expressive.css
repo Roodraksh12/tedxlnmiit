@@ -576,11 +576,12 @@ body:has(.photo-viewer[open]) { overflow: hidden; }
 .about-stories nav a:is(:hover,:focus-visible), .north-theme-page .north-theme-copy a, .speaker-program .speaker-links a:hover { background: var(--red); color: white; }
 .north-theme-copy a span { color: inherit; }
 .north-theme-page .north-theme-poster { margin-bottom: 40px; border-radius: 0; }
-.speaker-program .speaker-portrait { border-radius: 28px; overflow: hidden; }
+.speaker-program .speaker-portrait { border-radius: var(--profile-radius); overflow: hidden; }
 .speaker-program .speaker-portrait img { transition: scale 360ms var(--motion); }
 .speaker-profile:is(:hover,:focus-within) .speaker-portrait img { scale: 1.04; }
-.speaker-program .speaker-links { flex-wrap: wrap; }
-.speaker-program .speaker-links a { padding: 8px 13px; }
+.speaker-program .speaker-links a { padding: 0; border-radius: var(--profile-radius); color: var(--ink); }
+.speaker-program .speaker-links a[title="Watch talk on YouTube"] { color: var(--red); }
+.speaker-program .speaker-links a:is(:hover,:focus-visible) { background: var(--red); color: white; }
 .speaker-program .speaker-biography[open] .biography-window { animation: photo-enter 270ms var(--motion); }
 :where(button, a, summary):focus-visible { outline: 2px solid white; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
