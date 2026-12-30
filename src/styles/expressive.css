@@ -174,9 +174,7 @@ main .ticket-inclusions li {
   display:flex; flex-direction:column; padding:clamp(14px,3.8vw,24px);
   background:linear-gradient(140deg,#201b1c,#131313); border-radius:20px;
 }
-main .ticket-inclusions li:first-child { background:linear-gradient(125deg,#ec002d,#ac001c); }
 main .ticket-inclusions li svg { color:#ff4060; margin-bottom:22px; }
-main .ticket-inclusions li:first-child svg { color:white; }
 main .ticket-inclusions li strong { font-size:clamp(.88rem,3.7vw,1.1rem); letter-spacing:-.035em; line-height:1.25; }
 main .ticket-inclusions li span { margin-top:6px; opacity:.83; font-size:clamp(.75rem,3vw,.86rem); line-height:1.45; }
 .film-frame { border: none; border-radius: clamp(24px,3vw,40px); }
