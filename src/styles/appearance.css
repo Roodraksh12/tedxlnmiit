@@ -93,7 +93,6 @@ html[data-theme=light] {
 [data-theme=light] main .native-registration .native-submit:disabled { background:var(--gold); }
 [data-theme=light] main .faq-card:not([data-open=true]):hover { background:#ededf0; }
 [data-theme=light] main div:has(> .faq-card) .faq-card[data-open=true],
-[data-theme=light] .current-partner-card:nth-child(3) .current-partner-front { background:var(--rose); }
 [data-theme=light] footer.text-white { background:#eaeaed; }
 [data-theme=light] footer a.w-8 { background:white; color:var(--ink); }
 [data-theme=light] .speaker-program { --program-line:#d5d5dc; --program-muted:var(--muted); }
@@ -137,4 +136,18 @@ html[data-theme=light] {
     backdrop-filter: blur(10px) saturate(1.55);
   }
   footer.text-white { padding-bottom: calc(var(--site-bottom-nav-space, 88px) + 28px); }
+}
+
+[data-theme=light] .current-partner-face {
+  box-shadow: 0 6px 18px #24172212, inset 0 0 0 1px #2417221c;
+}
+[data-theme=light] .current-partner-front img {
+  max-height: 80%;
+}
+[data-theme=light] .current-partner-front img[src$="/YAKKS.webp"] {
+  max-height: 68%;
+}
+[data-theme=light] .current-partner-front img[src$="/book.webp"] {
+  width: 100%;
+  max-width: 290px;
 }

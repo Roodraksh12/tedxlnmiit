@@ -18,9 +18,11 @@ export default function Sponsors() {
   }, []);
 
   const currentPartners = [
-    { domain: "Videography" },
-    { domain: "Residency" },
-    { domain: "Photography" },
+    { name: "Booktheplot.com", logo: "book", domain: "Presenting Partner" },
+    { name: "Coplur", logo: "coplur", domain: "Title Sponsor" },
+    { name: "Fulminous", logo: "fulminous", domain: "Title Sponsor" },
+    { name: "Love Over Coffee", logo: "coffee", domain: "Beverage Partner" },
+    { name: "Yakks Media", logo: "YAKKS", domain: "Imaging Partner" },
   ];
 
   const previousPartners = [
@@ -43,8 +45,8 @@ export default function Sponsors() {
         <h2 className="partners-title">Current <span>Partners</span></h2>
 
         <div className="current-partners-grid">
-          {currentPartners.map((partner, i) => (
-            <CurrentPartnerPlaceholder key={i} domain={partner.domain} />
+          {currentPartners.map(partner => (
+            <CurrentPartner key={partner.name} {...partner} />
           ))}
         </div>
       </div>
@@ -104,7 +106,7 @@ export default function Sponsors() {
   );
 }
 
-function CurrentPartnerPlaceholder({ domain }) {
+function CurrentPartner({ domain, name, logo }) {
   const [flipped, setFlipped] = useState(false);
   const hoverTimer = useRef(null);
   const suppressHover = useRef(false);
@@ -132,7 +134,7 @@ function CurrentPartnerPlaceholder({ domain }) {
     <button
       type="button"
       className={`current-partner-card${flipped ? " is-flipped" : ""}`}
-      aria-label={`Partner placeholder. Domain: ${domain}`}
+      aria-label={`${name}. ${domain}`}
       aria-pressed={flipped}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
@@ -140,11 +142,10 @@ function CurrentPartnerPlaceholder({ domain }) {
     >
       <span className="current-partner-inner">
         <span className="current-partner-face current-partner-front" aria-hidden="true">
-          <span className="partner-switch"><svg viewBox="0 0 20 20" stroke="currentColor" strokeWidth="2"><path d="M5 5L15 15M15 5L5 15" /></svg></span>
+          <img src={`/CurrentPartners/${logo}.webp`} alt="" loading="lazy" />
         </span>
         <span className="current-partner-face current-partner-back" aria-hidden="true">
-          <span className="partner-switch"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 10L8 14L16 6" /></svg></span>
-          <span className="current-partner-domain-label">Domain</span>
+          <span className="current-partner-domain-label">{name}</span>
           <span className="current-partner-domain">{domain}</span>
         </span>
       </span>

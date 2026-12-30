@@ -192,40 +192,9 @@ main section:has(.current-partners-grid) { gap: clamp(38px,5vw,72px); }
 .current-partner-card { border-radius: 32px; transition: border-radius .4s var(--motion),scale .4s var(--spring, cubic-bezier(.2,.8,.2,1)); }
 .current-partner-card:active { border-radius: 14px; scale: .97; }
 .current-partner-inner { box-shadow: none; }
-.current-partner-card .current-partner-front { background: var(--gold); }
-.current-partner-card:nth-child(2) .current-partner-front { background: var(--red); }
-.current-partner-card:nth-child(3) .current-partner-front { background: var(--rose); }
-.current-partner-back { background: #b60023; }
+ .current-partner-back { background: #b60023; }
 .current-partner-domain-label { color: white; }
-.current-partner-front::after {
-  content: "";
-  height: 60%;
-  width: 60%;
-  position: absolute;
-  top: -20%;
-  right: -20%;
-  border-radius: 40% 60% 37% 63%;
-  background: #552a1712;
-  transform: rotate(36deg);
-}
-.current-partner-front { overflow: hidden; }
-.current-partner-front::before {
-  content: var(--domain);
-  position: absolute;
-  inset: auto 14px 18px;
-  font-size: clamp(.8rem,1.3vw,1.1rem);
-  font-weight: 600;
-  color: var(--ink);
-  text-align: left;
-}
-.current-partner-card:nth-child(1) { --domain: "Videography"; }
-.current-partner-card:nth-child(2) { --domain: "Residency"; }
-.current-partner-card:nth-child(3) { --domain: "Photography"; }
-.current-partner-front::after {
-  border-radius: 48% 52% 26% 74% / 38% 42% 58% 62%;
-  transition: transform .44s var(--spring, cubic-bezier(.2,.8,.2,1));
-}
-.current-partner-card:hover .current-partner-front::after { transform: rotate(54deg) scale(1.15); }
+
 
 .previous-partners { border: 0; --partner-gap: 8px; }
 .partner-tile { background: var(--paper); border: 0; border-radius: 24px; padding: 14px 8px; }
@@ -399,8 +368,6 @@ main .north-hero .north-compass::before { background: #240008; }
 main .native-registration :is(input,select) { background: #242424; border-color: #555; }
 main .native-registration .native-submit:disabled { background: #333; }
 main .film-play-label { background: var(--red) !important; color: white !important; }
-.current-partner-front::after { background: #ffffff12; }
-.current-partner-card:nth-child(3) .current-partner-front { background: #470712; }
 .partner-logo img { filter: grayscale(1); }
 main div:has(> .faq-card) > .faq-card[data-open="true"] { background: #500a16; }
 main .faq-card[data-open="true"] button::before { background: var(--red); color: white; }
@@ -440,35 +407,11 @@ main .faq-card button::before, footer a.w-8, .ticket-inclusions li::before, .tea
   border-radius: 36%;
   corner-shape: squircle;
 }
-.partner-switch {
-  position: absolute;
-  top: 16px;
-  left: 16px;
-  width: 48px;
-  height: 28px;
-  border-radius: 20px;
-  border: 2px solid #aaa;
-  background: #272727;
-  display: flex;
-  align-items: center;
-  padding: 2px;
-  transition: background-color 220ms, border-color 220ms;
-}
-.partner-switch svg {
-  padding: 3px;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  background: #aaa;
-  color: #111;
-  transition: translate 280ms var(--motion);
-}
-.is-flipped .partner-switch { background: var(--red); border-color: var(--red); }
-.is-flipped .partner-switch svg { translate: 20px; background: white; color: #a0001d; }
+
 @media (prefers-reduced-motion: reduce) {
   .ted-nav-links .ted-nav-link[aria-current] .ted-nav-mobile-label::after,
   .ted-nav-links [data-landing] .ted-nav-highlight { animation: none; }
-  .partner-switch, .partner-switch svg, main [role="tab"], .team-roster-row, .ca-links a, main a.rounded-full, main a.rounded-lg { transition: none; }
+  main [role="tab"], .team-roster-row, .ca-links a, main a.rounded-full, main a.rounded-lg { transition: none; }
 }
 
 /* A shared solid thumb for roster selection and booking. */
@@ -791,4 +734,24 @@ main .ticket-inclusions .ticket-eyebrow { color:#ff526b; font-size:11px; }
 @media (max-width: 370px) {
   main .north-hero .north-actions a { padding-inline: 8px; font-size: .7rem; }
   main .north-hero .north-actions { column-gap: 5px; }
+}
+.current-partners-grid {
+  width: min(92vw, 1120px);
+  gap: clamp(12px, 2vw, 22px);
+}
+.current-partners-grid .current-partner-card {
+  width: min(28vw, 205px);
+  height: clamp(165px, 22vw, 205px);
+}
+.current-partner-front img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.current-partner-face { padding: clamp(10px, 1.5vw, 18px); }
+.current-partner-domain { font-size: clamp(14px, 1.5vw, 19px); }
+@media(max-width:700px) {
+  .current-partners-grid .current-partner-card { width: calc(50% - 7px); height: 160px; }
+  .current-partners-grid .current-partner-card:first-child { width: 100%; }
+  .current-partner-front img { max-width: 260px; }
 }
