@@ -79,10 +79,12 @@ document.addEventListener('astro:before-preparation', event => {
     event.newDocument = page;
     const refill = () => {
       const html = sources.get(path);
-      if (html && !pages.has(path)) pages.set(path, parse(html));
+      if (html && !pages.has(path) && !loading && !requested) pages.set(path, parse(html));
     };
     setTimeout(() => {
-      if ('requestIdleCallback' in window) requestIdleCallback(refill);
+      if ('requestIdleCallback' in window) requestIdleCallback(deadline => {
+        if (deadline.timeRemaining() >= 10) refill();
+      });
       else refill();
     }, 650);
   };

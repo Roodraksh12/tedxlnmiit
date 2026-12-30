@@ -19,7 +19,7 @@ export function createNorthPetals(lockup: HTMLElement, stage: HTMLElement, headi
     const copy = document.createElement('canvas');
     copy.width = image.naturalWidth;
     copy.height = image.naturalHeight;
-    const context = copy.getContext('2d');
+    const context = copy.getContext('2d', { willReadFrequently: true });
     if (!context) return image;
     context.drawImage(image, 0, 0);
     const pixels = context.getImageData(0, 0, copy.width, copy.height);
@@ -196,7 +196,9 @@ export function createNorthPetals(lockup: HTMLElement, stage: HTMLElement, headi
     const returnEnd = compact ? .95 : .97;
     const amount = ease(progress, .10, compact ? .39 : .42) * (1 - ease(progress, returnStart, returnEnd));
     if (amount === 0 || width === 0 || height === 0) {
-      lockup.style.removeProperty("--north-title-opacity");
+      if (lockup.style.getPropertyValue("--north-title-opacity")) {
+        lockup.style.removeProperty("--north-title-opacity");
+      }
       return;
     }
 
@@ -205,7 +207,10 @@ export function createNorthPetals(lockup: HTMLElement, stage: HTMLElement, headi
     if (!petals.length) return;
     painted = true;
     const blend = ease(amount, .005, .17);
-    lockup.style.setProperty("--north-title-opacity", String(1 - blend));
+    const opacity = String(1 - blend);
+    if (lockup.style.getPropertyValue("--north-title-opacity") !== opacity) {
+      lockup.style.setProperty("--north-title-opacity", opacity);
+    }
     if (amount < .999) {
       drawText(geometry, 1 - ease(progress, .26, .43));
       ink!.globalCompositeOperation = "destination-out";

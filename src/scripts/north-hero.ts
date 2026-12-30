@@ -60,6 +60,10 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
     return (step - 1 + fraction) / (stops.length - 1);
   }
 
+  function updateStyle(style: CSSStyleDeclaration, property: string, value: string) {
+    if (style.getPropertyValue(property) !== value) style.setProperty(property, value);
+  }
+
   function paintHero(progress: number) {
     if (progress === previousProgress) return;
     previousProgress = progress;
@@ -73,33 +77,33 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
     const trace = phase(progress, .68, .91);
     const lock = clamp((progress - .65) / .19);
 
-    lockup.style.setProperty('--north-center', String(center));
-    compass.style.setProperty('--north-art-center', String(artCenter));
-    lockup.style.setProperty('--north-lift', String(gather * center));
+    updateStyle(lockup.style, '--north-center', String(center));
+    updateStyle(compass.style, '--north-art-center', String(artCenter));
+    updateStyle(lockup.style, '--north-lift', String(gather * center));
     const titleScale = 1 + (initialTitleScale - 1) * center * (1 - .32 * gather);
-    lockup.style.setProperty('--north-title-scale', String(titleScale));
-    compass.style.setProperty('--north-art-scale', String(1 + (mobile ? .035 : .09) * gather * artCenter - .04 * handoff));
-    artwork.setProperty('--north-assembled', String(assembled));
-    detailsLayer.setProperty('--north-details', String(details));
-    detailsLayer.setProperty('--north-details-visible', details > .04 ? 'visible' : 'hidden');
-    compass.style.setProperty('--north-handoff', String(handoff));
-    arcLayer.setProperty('--north-arc', String(arc));
-    orbit.setProperty('--north-orbit-opacity', String(phase(progress, .12, .36) * (1 - phase(progress, .70, .73))));
-    lockLayer.setProperty('--north-lock', String(Math.sin(lock * Math.PI) * .52));
-    lockLayer.setProperty('--north-lock-scale', String(1 + lock * .17));
-    bearing.setProperty('--north-trace', String(trace));
-    cue.setProperty('--north-cue', String(1 - phase(progress, .06, .32)));
+    updateStyle(lockup.style, '--north-title-scale', String(titleScale));
+    updateStyle(compass.style, '--north-art-scale', String(1 + (mobile ? .035 : .09) * gather * artCenter - .04 * handoff));
+    updateStyle(artwork, '--north-assembled', String(assembled));
+    updateStyle(detailsLayer, '--north-details', String(details));
+    updateStyle(detailsLayer, '--north-details-visible', details > .04 ? 'visible' : 'hidden');
+    updateStyle(compass.style, '--north-handoff', String(handoff));
+    updateStyle(arcLayer, '--north-arc', String(arc));
+    updateStyle(orbit, '--north-orbit-opacity', String(phase(progress, .12, .36) * (1 - phase(progress, .70, .73))));
+    updateStyle(lockLayer, '--north-lock', String(Math.sin(lock * Math.PI) * .52));
+    updateStyle(lockLayer, '--north-lock-scale', String(1 + lock * .17));
+    updateStyle(bearing, '--north-trace', String(trace));
+    updateStyle(cue, '--north-cue', String(1 - phase(progress, .06, .32)));
     const opening = String(1 - phase(progress, .03, .16));
     sky.opacity = intro.opacity = opening;
-    compass.style.setProperty('--north-details', String(details));
-    intro.setProperty('--north-intro-visibility', progress < .16 ? 'visible' : 'hidden');
-    lockup.style.setProperty('--north-lockup-line', String(1 - phase(progress, .26, .43)));
-    countdown?.style.setProperty('--countdown-trace', String(phase(progress, .90, 1)));
+    updateStyle(compass.style, '--north-details', String(details));
+    updateStyle(intro, '--north-intro-visibility', progress < .16 ? 'visible' : 'hidden');
+    updateStyle(lockup.style, '--north-lockup-line', String(1 - phase(progress, .26, .43)));
+    if (countdown) updateStyle(countdown.style, '--countdown-trace', String(phase(progress, .90, 1)));
 
     pieces.forEach((piece, index) => {
       const [from, to] = arrivals[index];
-      piece.style.setProperty('--piece-distance', String(1 - phase(progress, from, to)));
-      piece.style.setProperty('--piece-opacity', String(phase(progress, from, from + .14) * (1 - assembled)));
+      updateStyle(piece.style, '--piece-distance', String(1 - phase(progress, from, to)));
+      updateStyle(piece.style, '--piece-opacity', String(phase(progress, from, from + .14) * (1 - assembled)));
     });
     petals?.paint(hero.classList.contains('is-pinned') ? progress : 0,
       titleX * center, (titleY - rise * gather) * center, titleScale, artX * artCenter, artY * artCenter);
@@ -180,7 +184,7 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
     petals?.resize();
     paint(motion.matches ? visualScroll : start);
     cancelPreparation?.();
-    if (pinned && mobile && previousProgress <= .1) {
+    if (pinned && previousProgress <= .1) {
       // Sample the letter masks during idle time, before the first swipe.
       const prepare = () => {
         if (signal.aborted || previousProgress > .1) return;
