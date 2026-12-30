@@ -1,6 +1,6 @@
 ---
 import { existsSync } from 'node:fs';
-import { Play } from 'lucide-react';
+import { Play, Pause } from 'lucide-react';
 
 const videoId = 'WKzlsahvsAo';
 const title = 'TEDxLNMIIT 2026 Official Aftermovie';
@@ -24,11 +24,98 @@ const localVideo = existsSync(`public${videoPath}`);
       </>
     )}
   </div>
+  {!localVideo && (
+    <div class="transport" role="group" aria-label="Aftermovie controls" hidden>
+      <button type="button" aria-label="Play aftermovie">
+        <Play size={19} fill="currentColor" aria-hidden="true" />
+        <Pause size={19} fill="currentColor" aria-hidden="true" />
+      </button>
+      <span>0:00</span>
+      <div class="timeline">
+        <input type="range" min="0" max="1" value="0" step="1" aria-label="Seek aftermovie" disabled />
+      </div>
+      <span>–:––</span>
+    </div>
+  )}
   <p class="film-status" data-film-status role="status"></p>
   {!localVideo && <noscript><p class="film-status">Enable JavaScript for inline playback.</p></noscript>}
 </section>
 
 <style>
+  .transport:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: clamp(8px, 2vw, 18px);
+    margin-top: 12px;
+    font-size: clamp(12px, 3vw, 15px);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink, white);
+    --accent: #ffb4b1;
+    --rail: #39383c;
+  }
+  :global([data-theme=light]) .transport { --accent: #c50028; --rail: #e6dfe1; }
+  .transport button {
+    display: grid;
+    place-items: center;
+    width: clamp(44px, 6vw, 54px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #ae0020;
+    color: #ffdad7;
+    cursor: pointer;
+    transition: border-radius .32s ease, scale .3s ease;
+  }
+  .transport[data-playing] button { border-radius: 16px; }
+  .transport button:active { scale: .92; }
+  .transport[data-playing] :global(svg:first-child),
+  .transport:not([data-playing]) :global(svg:last-child) { display: none; }
+  .timeline {
+    flex: 1;
+    position: relative;
+    height: 44px;
+    --position: 0%;
+  }
+  .timeline::before, .timeline::after {
+    content: "";
+    position: absolute;
+    top: 14px;
+    height: 16px;
+    background: var(--accent);
+    border-radius: 10px 3px 3px 10px;
+    right: calc(100% - var(--position) + 7px);
+    left: 0;
+  }
+  .timeline::after {
+    left: calc(var(--position) + 7px);
+    right: 0;
+    background: radial-gradient(circle at calc(100% - 9px) center, var(--accent) 2px, transparent 2.5px), var(--rail);
+    border-radius: 3px 10px 10px 3px;
+  }
+  .timeline input {
+    position: absolute;
+    inset: 0 -2px;
+    width: calc(100% + 4px);
+    height: 100%;
+    appearance: none;
+    background: transparent;
+    cursor: pointer;
+    z-index: 1;
+  }
+  .timeline input::-webkit-slider-thumb {
+    appearance: none;
+    width: 4px;
+    height: 38px;
+    border-radius: 4px;
+    background: var(--accent);
+  }
+  .timeline input::-moz-range-thumb {
+    width: 4px;
+    height: 38px;
+    border: none;
+    border-radius: 4px;
+    background: var(--accent);
+  }
   .aftermovie {
     width: min(100% - 2 * clamp(20px, 5vw, 64px), 1024px);
     margin-inline: auto;
@@ -122,6 +209,10 @@ const localVideo = existsSync(`public${videoPath}`);
     type VideoPlayer = {
       cueVideoById(videoId: string): void;
       playVideo(): void;
+      pauseVideo(): void;
+      getCurrentTime(): number;
+      getDuration(): number;
+      seekTo(time: number, allowSeekAhead: boolean): void;
       destroy(): void;
     };
     type PlayerEvent = { target: VideoPlayer; data: number };
@@ -148,10 +239,48 @@ const localVideo = existsSync(`public${videoPath}`);
       let player: VideoPlayer | undefined;
       let timeout = 0;
       let playRequested = false;
+      const controls = section.querySelector<HTMLElement>('.transport')!;
+      const toggle = controls.querySelector('button')!;
+      const seek = controls.querySelector('input')!;
+      const [elapsed, total] = controls.querySelectorAll('span');
+      let timer = 0;
+      let seeking = false;
+      const clock = (s: number) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+
+      function draw(time: number) {
+        elapsed.textContent = clock(time);
+        seek.setAttribute('aria-valuetext', clock(time));
+        seek.parentElement!.style.setProperty('--position', Math.min(100, time / Number(seek.max) * 100) + '%');
+      }
+      function sync() {
+        if (!player || seeking) return;
+        const duration = player.getDuration();
+        if (!duration) return;
+        seek.disabled = false;
+        seek.max = String(Math.floor(duration));
+        total.textContent = clock(duration);
+        const time = player.getCurrentTime() || 0;
+        seek.value = String(Math.floor(time));
+        draw(time);
+      }
+      toggle.onclick = () => {
+        if (controls.hasAttribute('data-playing')) player?.pauseVideo();
+        else if (section.dataset.videoState === 'ready') player?.playVideo();
+        else preview.click();
+      };
+      seek.oninput = () => { seeking = true; draw(seek.valueAsNumber); };
+      seek.onchange = () => {
+        player?.seekTo(seek.valueAsNumber, true);
+        seeking = false;
+      };
+      seek.onpointercancel = seek.onblur = () => { seeking = false; };
+      controls.hidden = false;
 
       function showFallback(code?: number) {
         if (section.dataset.videoState === 'error') return;
         section.dataset.videoState = 'error';
+        controls.hidden = true;
+        clearInterval(timer);
         clearTimeout(timeout);
         const shouldFocus = host.contains(document.activeElement);
         player?.destroy();
@@ -188,6 +317,12 @@ const localVideo = existsSync(`public${videoPath}`);
                 target.cueVideoById(videoId);
               },
               onStateChange({ data, target }) {
+                clearInterval(timer);
+                const playing = data === 1 || data === 3;
+                controls.toggleAttribute('data-playing', playing);
+                toggle.setAttribute('aria-label', playing ? 'Pause aftermovie' : 'Play aftermovie');
+                sync();
+                if (playing) timer = window.setInterval(sync, 250);
                 if (data !== 5 || section.dataset.videoState !== 'loading') return;
                 clearTimeout(timeout);
                 section.dataset.videoState = 'ready';
@@ -237,6 +372,7 @@ const localVideo = existsSync(`public${videoPath}`);
       document.addEventListener('astro:before-swap', () => {
         observer.disconnect();
         clearTimeout(timeout);
+        clearInterval(timer);
         player?.destroy();
       }, { once: true });
     }

@@ -97,7 +97,7 @@ html[data-theme=light] {
 [data-theme=light] footer.text-white { background:#eaeaed; }
 [data-theme=light] footer a.w-8 { background:white; color:var(--ink); }
 [data-theme=light] .speaker-program { --program-line:#d5d5dc; --program-muted:var(--muted); }
-[data-theme=light] :is(.team-roster-header .team-roster-tabs,main .gallery-tabs[role=tablist],.program-years,.speaker-biography,.about-stories nav,.about-stories section,.north-theme-story,.ca-group) {
+[data-theme=light] :is(.team-roster-header .team-roster-tabs,main .gallery-tabs[role=tablist],.program-years,.speaker-biography,.about-stories section,.north-theme-story,.ca-group) {
   background:var(--paper); box-shadow:var(--shadow);
 }
 [data-theme=light] main [role=tab][aria-selected=false] { color:var(--muted); }
