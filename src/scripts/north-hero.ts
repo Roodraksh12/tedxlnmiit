@@ -214,6 +214,7 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
   }, { signal });
   motion.addEventListener('change', measure, { signal });
   window.addEventListener('motion:change', measure, { signal });
+  window.addEventListener('tedx:appearance', measure, { signal });
   void document.fonts.ready.then(() => {
     if (signal.aborted) return;
     measure();

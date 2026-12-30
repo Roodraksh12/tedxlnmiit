@@ -9,6 +9,31 @@ export function createNorthPetals(lockup: HTMLElement, stage: HTMLElement, headi
   const spans = [...heading.querySelectorAll("span"), ...supporting];
   // The title can be a logo image: treat its "INVENTING" and "NORTH" bands as the two lines.
   const logo = heading.querySelector("img");
+  // Bake the same ink matrix as the static wordmark once, instead of filtering
+  // the entire transparent animation layer on every frame.
+  let inkLogo: HTMLCanvasElement | undefined;
+  let lightTheme = false;
+  function logoSource(image: HTMLImageElement) {
+    if (!lightTheme) return image;
+    if (inkLogo) return inkLogo;
+    const copy = document.createElement('canvas');
+    copy.width = image.naturalWidth;
+    copy.height = image.naturalHeight;
+    const context = copy.getContext('2d');
+    if (!context) return image;
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, copy.width, copy.height);
+    const data = pixels.data;
+    for (let i = 0; i < data.length; i += 4) {
+      const green = data[i + 1];
+      data[i] -= .92 * green;
+      data[i + 1] = .08 * green;
+      data[i + 2] -= .90 * green;
+    }
+    context.putImageData(pixels, 0, 0);
+    inkLogo = copy;
+    return copy;
+  }
   const logoBands = [[0, .24], [.24, 1]];
   const clamp = (x: number) => Math.max(0, Math.min(1, x));
   const smooth = (x: number) => x * x * (3 - 2 * x);
@@ -77,7 +102,7 @@ export function createNorthPetals(lockup: HTMLElement, stage: HTMLElement, headi
       if (logo && line.band) {
         if (!logo.complete || !logo.naturalWidth) continue;
         const [start, end] = line.band;
-        ink!.drawImage(logo, 0, logo.naturalHeight * start, logo.naturalWidth, logo.naturalHeight * (end - start),
+        ink!.drawImage(logoSource(logo), 0, logo.naturalHeight * start, logo.naturalWidth, logo.naturalHeight * (end - start),
           line.x, line.y, line.width, line.height);
         continue;
       }
@@ -102,6 +127,9 @@ export function createNorthPetals(lockup: HTMLElement, stage: HTMLElement, headi
       const h = Math.min(canvas.height, Math.ceil((line.y + line.height) * dpr)) - y;
       return w > 0 && h > 0 ? { x, y, w, h, pixels: ink!.getImageData(x, y, w, h).data } : null;
     });
+    const palette = lightTheme
+      ? ['#ea0028', '#8a0206', '#91080a', '#231313', '#1e1410']
+      : ['#ea0028', '#a0182c', '#f16870', '#f8e8e7', '#fff5ec'];
     const petals = [];
     seed = 2143;
     const count = light ? 64 : compact ? 96 : 185;
@@ -120,7 +148,7 @@ export function createNorthPetals(lockup: HTMLElement, stage: HTMLElement, headi
         index, u, v, birth: .105 + .23 * u + random() * .045 + index * .022,
         vx: -.36 + random() * 1.45, vy: (random() - .60) * .44, wave: .8 + random() * 2.1,
         spin: (random() - .5) * 8, angle: random() * Math.PI * 2, size: 1.8 + random() * 4.3,
-        color: ["#ea0028", "#a0182c", "#f16870", "#f8e8e7", "#fff5ec"][Math.floor(random() * 5)],
+        color: palette[Math.floor(random() * palette.length)],
         returnDelay: random() * .10,
       });
     }
@@ -130,6 +158,7 @@ export function createNorthPetals(lockup: HTMLElement, stage: HTMLElement, headi
   let petals: ReturnType<typeof makePetals> = [];
 
   function resize() {
+    lightTheme = document.documentElement.dataset.theme === 'light';
     compact = matchMedia("(max-width: 700px)").matches;
     const nextLight = document.documentElement.dataset.motion === "light";
     petals = [];

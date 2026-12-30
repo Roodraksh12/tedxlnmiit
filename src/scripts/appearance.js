@@ -12,6 +12,7 @@ function toggle(trigger) {
   const apply = () => {
     root.dataset.theme = next ? 'light' : 'dark';
     sync();
+    window.dispatchEvent(new Event('tedx:appearance'));
     try { localStorage.setItem('tedx-appearance', root.dataset.theme); } catch {}
   };
   if (active) return;

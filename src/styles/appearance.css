@@ -63,7 +63,7 @@ html[data-theme=light] {
 }
 [data-theme=light] body { color: var(--ink); background: var(--site-background); }
 [data-theme=light] body > .fixed.inset-0 canvas { filter: grayscale(1) invert(1); mix-blend-mode: multiply; opacity: .58; }
-[data-theme=light] :is(.ted-brand img, .north-title-logo, .north-theme-poster, .north-petals, footer img[alt*="TEDx"]) { filter: url(#tedx-ink); }
+[data-theme=light] :is(.ted-brand img, .north-title-logo, .north-theme-poster, footer img[alt*="TEDx"]) { filter: url(#tedx-ink); }
 [data-theme=light] .ted-nav-header::before { background: linear-gradient(#f6f6f8 45%, #f6f6f8ed var(--site-header-height), transparent); }
 [data-theme=light] .ted-nav-links[data-live] .ted-nav-link { color: #414149; }
 [data-theme=light] .ted-nav-links[data-live] .ted-nav-link:is(:hover,:focus-visible) { background:#17171b0b; }
