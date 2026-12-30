@@ -1,6 +1,6 @@
 ---
 import { existsSync } from 'node:fs';
-import { Play, Pause } from 'lucide-react';
+import { Play, Pause, Volume2, Maximize, Minimize } from 'lucide-react';
 
 const videoId = 'WKzlsahvsAo';
 const title = 'TEDxLNMIIT 2026 Official Aftermovie';
@@ -35,13 +35,35 @@ const localVideo = existsSync(`public${videoPath}`);
         <input type="range" min="0" max="1" value="0" step="1" aria-label="Seek aftermovie" disabled />
       </div>
       <span>–:––</span>
+      <div class="film-actions">
+        <label><Volume2 size={19} aria-hidden="true" /><input type="range" min="0" max="100" value="100" aria-label="Volume" /></label>
+        <button type="button" aria-label="Enter fullscreen">
+          <Maximize size={19} aria-hidden="true" /><Minimize size={19} aria-hidden="true" />
+        </button>
+      </div>
     </div>
   )}
+  <a class="film-link" href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>
   <p class="film-status" data-film-status role="status"></p>
   {!localVideo && <noscript><p class="film-status">Enable JavaScript for inline playback.</p></noscript>}
 </section>
 
 <style>
+  .film-actions, .film-actions label { display:flex; align-items:center; gap:10px; }
+  .film-actions input { width:76px; accent-color:var(--accent); cursor:pointer; }
+  .film-actions button[hidden] { display:none; }
+  .film-actions button { background:var(--rail); color:inherit; }
+  .film-link { display:inline-block; margin-top:12px; font-size:14px; color:var(--ink); }
+  .aftermovie:fullscreen { display:flex; flex-direction:column; justify-content:center; background:black; padding:12px; color:white; }
+  .aftermovie:fullscreen .film-frame { flex:1; min-height:0; }
+  .aftermovie:fullscreen .transport { color:white; }
+  .aftermovie:fullscreen .film-link, .aftermovie:fullscreen .film-actions button :global(svg:first-child),
+  .aftermovie:not(:fullscreen) .film-actions button :global(svg:last-child) { display:none; }
+  @media(max-width:600px) {
+    .transport { flex-wrap:wrap; }
+    .film-actions { width:100%; justify-content:space-between; }
+    .film-actions input { width: min(38vw,160px); }
+  }
   .transport:not([hidden]) {
     display: flex;
     align-items: center;
@@ -68,8 +90,8 @@ const localVideo = existsSync(`public${videoPath}`);
   }
   .transport[data-playing] button { border-radius: 16px; }
   .transport button:active { scale: .92; }
-  .transport[data-playing] :global(svg:first-child),
-  .transport:not([data-playing]) :global(svg:last-child) { display: none; }
+  .transport[data-playing] > button :global(svg:first-child),
+  .transport:not([data-playing]) > button :global(svg:last-child) { display: none; }
   .timeline {
     flex: 1;
     position: relative;
@@ -210,6 +232,9 @@ const localVideo = existsSync(`public${videoPath}`);
       cueVideoById(videoId: string): void;
       playVideo(): void;
       pauseVideo(): void;
+      setVolume(value: number): void;
+      unMute(): void;
+      getVolume(): number;
       getCurrentTime(): number;
       getDuration(): number;
       seekTo(time: number, allowSeekAhead: boolean): void;
@@ -274,6 +299,24 @@ const localVideo = existsSync(`public${videoPath}`);
         seeking = false;
       };
       seek.onpointercancel = seek.onblur = () => { seeking = false; };
+      const volume = controls.querySelector<HTMLInputElement>(".film-actions input")!;
+      const fullscreen = controls.querySelector<HTMLButtonElement>(".film-actions button")!;
+      volume.oninput = () => {
+        player?.unMute();
+        player?.setVolume(volume.valueAsNumber);
+      };
+      fullscreen.hidden = !document.fullscreenEnabled;
+      fullscreen.onclick = async () => {
+        try {
+          if (document.fullscreenElement === section) await document.exitFullscreen();
+          else await section.requestFullscreen();
+        } catch {
+          status.textContent = "Fullscreen is unavailable on this device.";
+        }
+      };
+      section.onfullscreenchange = () => {
+        fullscreen.setAttribute("aria-label", document.fullscreenElement === section ? "Exit fullscreen" : "Enter fullscreen");
+      };
       controls.hidden = false;
 
       function showFallback(code?: number) {
@@ -301,7 +344,7 @@ const localVideo = existsSync(`public${videoPath}`);
         if (section.dataset.videoState !== 'loading' || !browser.YT?.Player) return;
         const iframe = document.createElement('iframe');
         const source = new URL('https://www.youtube.com/embed/' + videoId);
-        source.search = new URLSearchParams({ enablejsapi: '1', playsinline: '1', rel: '0', origin: location.origin }).toString();
+        source.search = new URLSearchParams({ controls: "0", enablejsapi: '1', playsinline: '1', rel: '0', origin: location.origin }).toString();
         iframe.src = source.href;
         iframe.title = section.dataset.videoTitle!;
         iframe.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
@@ -314,6 +357,7 @@ const localVideo = existsSync(`public${videoPath}`);
           player = new browser.YT.Player(iframe, {
             events: {
               onReady({ target }) {
+                volume.value = String(target.getVolume());
                 target.cueVideoById(videoId);
               },
               onStateChange({ data, target }) {
