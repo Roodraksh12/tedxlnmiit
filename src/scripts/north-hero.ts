@@ -43,6 +43,8 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
   let mobile = false;
   let initialTitleScale = 1.36;
   let previousProgress = -1;
+  let cancelPreparation: (() => void) | undefined;
+  let titleX = 0, titleY = 0, rise = 0, artX = 0, artY = 0;
 
   function phase(value: number, from: number, to: number) {
     const position = clamp((value - from) / (to - from));
@@ -99,7 +101,8 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
       piece.style.setProperty('--piece-distance', String(1 - phase(progress, from, to)));
       piece.style.setProperty('--piece-opacity', String(phase(progress, from, from + .14) * (1 - assembled)));
     });
-    petals?.paint(hero.classList.contains('is-pinned') ? progress : 0);
+    petals?.paint(hero.classList.contains('is-pinned') ? progress : 0,
+      titleX * center, (titleY - rise * gather) * center, titleScale, artX * artCenter, artY * artCenter);
   }
 
   function paint(position: number) {
@@ -159,13 +162,15 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
       ? Math.min(mobile ? 570 : 1050, mobile ? available * .94 : viewport * 1.12)
       : Math.min(mobile ? 235 : 335, viewport * .42);
     hero.style.setProperty('--north-travel', `${travel}px`);
-    hero.style.setProperty('--north-title-x', `${(stage.clientWidth - title.offsetWidth) / 2 - copy.offsetLeft - lockup.offsetLeft}px`);
-    const titleY = pinned ? (stage.clientHeight - title.offsetHeight) * (mobile ? .40 : .44) - copy.offsetTop - lockup.offsetTop : 0;
+    titleX = (stage.clientWidth - title.offsetWidth) / 2 - copy.offsetLeft - lockup.offsetLeft;
+    hero.style.setProperty('--north-title-x', `${titleX}px`);
+    titleY = pinned ? (stage.clientHeight - title.offsetHeight) * (mobile ? .40 : .44) - copy.offsetTop - lockup.offsetTop : 0;
     hero.style.setProperty('--north-title-y', `${titleY}px`);
-    hero.style.setProperty('--north-title-rise', `${pinned ? stage.clientHeight * (mobile ? .04 : .10) : 0}px`);
+    rise = pinned ? stage.clientHeight * (mobile ? .04 : .10) : 0;
+    hero.style.setProperty('--north-title-rise', `${rise}px`);
     hero.style.setProperty('--north-title-line', `${(title.offsetWidth - north.offsetWidth) / 2}px`);
-    const artX = pinned ? stage.clientWidth / 2 - compass.offsetLeft - compass.offsetWidth * .54 : 0;
-    const artY = pinned ? stage.clientHeight * (mobile ? .59 : .50) - compass.offsetTop - compass.offsetHeight * .45 : 0;
+    artX = pinned ? stage.clientWidth / 2 - compass.offsetLeft - compass.offsetWidth * .54 : 0;
+    artY = pinned ? stage.clientHeight * (mobile ? .59 : .50) - compass.offsetTop - compass.offsetHeight * .45 : 0;
     hero.style.setProperty('--north-art-x', `${artX}px`);
     hero.style.setProperty('--north-art-y', `${artY}px`);
     hero.classList.toggle('is-assembling', pinned);
@@ -174,6 +179,24 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
     measureCourse();
     petals?.resize();
     paint(motion.matches ? visualScroll : start);
+    cancelPreparation?.();
+    if (pinned && mobile && previousProgress <= .1) {
+      // Sample the letter masks during idle time, before the first swipe.
+      const prepare = () => {
+        if (signal.aborted || previousProgress > .1) return;
+        petals?.prepare(titleX, titleY, initialTitleScale);
+
+        const image = compass.querySelector('img');
+        if (image) void image.decode().catch(() => {});
+      };
+      if (typeof requestIdleCallback === 'function') {
+        const id = requestIdleCallback(prepare);
+        cancelPreparation = () => cancelIdleCallback(id);
+      } else {
+        const id = window.setTimeout(prepare, 180);
+        cancelPreparation = () => clearTimeout(id);
+      }
+    }
     if (Math.abs(visualScroll - scrollY) > .35) schedule();
   }
 
@@ -199,6 +222,7 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
   measure();
 
   const dispose = () => {
+    cancelPreparation?.();
     controller.abort();
     sizes.disconnect();
     courseSize.disconnect();

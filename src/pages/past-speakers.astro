@@ -101,8 +101,6 @@ const editions: Array<{
       );
     })}
   </section>
-</MainLayout>
-
 <script>
   document.addEventListener('astro:page-load', () => {
     const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-edition-link]")];
@@ -197,6 +195,7 @@ const editions: Array<{
     }
   });
 </script>
+</MainLayout>
 
 <style>
   .speaker-program {

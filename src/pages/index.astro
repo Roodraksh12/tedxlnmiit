@@ -168,14 +168,6 @@ import Aftermovie from "../components/Aftermovie.astro";
 <div data-north-waypoint><FAQPage client:visible /></div>
 
 
-</MainLayout>
-
-
-
-
-
-
-
 <!-- COUNTDOWN SCRIPT -->
 <script type="module" data-astro-rerun>
   const EVENT_ISO = '2027-01-10T00:00:00+05:30';
@@ -215,3 +207,4 @@ import Aftermovie from "../components/Aftermovie.astro";
     if (Date.now() < target) interval = setInterval(update, 1000);
   })();
 </script>
+</MainLayout>

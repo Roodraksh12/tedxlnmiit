@@ -24,6 +24,11 @@ export default function Navbar({ pathname = '/' }) {
   useEffect(() => mountMobileDock(dockRef.current), []);
   return (
     <header className="ted-nav-header">
+      <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
+        <filter id="tedx-ink" colorInterpolationFilters="sRGB">
+          <feColorMatrix type="matrix" values="1 -.92 0 0 0  0 .08 0 0 0  0 -.90 1 0 0  0 0 0 1 0" />
+        </filter>
+      </svg>
       <div className="ted-nav-inner">
         <a className="ted-brand" href="/" aria-label="TEDxLNMIIT home" data-glass-skip="">
           <img src="/images/logo-white2.webp" alt="TEDxLNMIIT" width="180" height="60" />

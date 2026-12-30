@@ -1,0 +1,140 @@
+.ted-brand { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+footer .appearance-switch { margin: 20px auto 0; }
+.appearance-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  place-items: center;
+  isolation: isolate;
+  width: 76px;
+  height: 44px;
+  padding: 3px;
+  border: none;
+  cursor: pointer;
+  color: #bdbdc4;
+  border-radius: 99px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.appearance-switch::before, .appearance-switch::after {
+  content: ""; position: absolute; border-radius: inherit; z-index: -1;
+}
+.appearance-switch::before { inset: 2px 0; background: #212124; box-shadow: inset 0 0 0 1px #ffffff26; }
+.appearance-switch::after {
+  width: 32px; height: 32px; top: 6px; left: 5px;
+  background: var(--red); box-shadow: 0 2px 6px #79001229;
+  transform: translateX(34px);
+}
+.appearance-switch svg:last-child, [data-theme=light] .appearance-switch svg:first-child { color: white; }
+.appearance-switch:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+.appearance-switch:active { scale: .94; }
+[data-theme=light] .appearance-switch::before { background: #e6e6e9; box-shadow: inset 0 0 0 1px #00000012; }
+[data-theme=light] .appearance-switch::after { transform: none; }
+[data-theme=light] .appearance-switch svg:last-child { color: #44444b; }
+@media (prefers-reduced-motion: no-preference) {
+  .appearance-switch { transition: scale .3s var(--spring); }
+  .appearance-switch::after { transition: transform .4s var(--spring); }
+  .appearance-switch svg { transition: color .2s, transform .45s var(--motion); }
+  [data-theme=light] .appearance-switch svg:first-child { transform: rotate(90deg); }
+  html[data-revealing] { view-transition-name: root; }
+  html[data-revealing]::view-transition-group(root) { animation: none !important; }
+  html[data-revealing]::view-transition-old(root),
+  html[data-revealing]::view-transition-new(root) { mix-blend-mode: normal; }
+  html[data-revealing]::view-transition-new(root) {
+    animation: appearance-reveal .55s cubic-bezier(.38,0,.16,1) both !important;
+  }
+}
+@keyframes appearance-reveal {
+  from { clip-path: circle(0 at var(--theme-origin)); }
+  to { clip-path: circle(145vmax at var(--theme-origin)); }
+}
+/* Light palette. Branded red controls, photography and the stage stay in full colour. */
+html[data-theme=light] {
+  color-scheme: light;
+  --site-background: #f6f6f8;
+  --paper: white;
+  --ink: #121216;
+  --muted: #505058;
+  --rose: #ffe2e7;
+  --rose-ink: #af0022;
+  --gold: #e5e5e9;
+  --shadow: 0 6px 24px #14141c0d, inset 0 0 0 1px #1515190d;
+  background: var(--site-background);
+}
+[data-theme=light] body { color: var(--ink); background: var(--site-background); }
+[data-theme=light] body > .fixed.inset-0 canvas { filter: grayscale(1) invert(1); mix-blend-mode: multiply; opacity: .58; }
+[data-theme=light] :is(.ted-brand img, .north-title-logo, .north-theme-poster, .north-petals, footer img[alt*="TEDx"]) { filter: url(#tedx-ink); }
+[data-theme=light] .ted-nav-header::before { background: linear-gradient(#f6f6f8 45%, #f6f6f8ed var(--site-header-height), transparent); }
+[data-theme=light] .ted-nav-links[data-live] .ted-nav-link { color: #414149; }
+[data-theme=light] .ted-nav-links[data-live] .ted-nav-link:is(:hover,:focus-visible) { background:#17171b0b; }
+[data-theme=light] .ted-nav-links[data-live] .ted-nav-link[data-selected] { color:white; background:transparent; }
+[data-theme=light] .ted-nav-header .ted-nav-links[data-live] .dock-surface {
+  background: linear-gradient(155deg, #fffffff5, #f2f2f4ca);
+  box-shadow: inset 0 1px 1px white, 0 0 0 1px #14141810, 0 6px 22px #12121824;
+}
+[data-theme=light] .ticket-slide .ticket-slide-control { background: var(--red); border-color: var(--red); }
+[data-theme=light] .north-sky { background: radial-gradient(closest-side,#ff00220f,transparent); }
+[data-theme=light] .north-sky circle:first-child { stroke: #26263055; }
+[data-theme=light] .north-sky ellipse { stroke: #c900252e; }
+[data-theme=light] .north-sky ellipse:first-of-type { stroke: #c9002566; }
+[data-theme=light] .north-loader-star { background:var(--ink); }
+[data-theme=light] main .north-hero .north-compass::before { background: var(--rose); }
+[data-theme=light] :is(.north-details,.north-lockup-line,.north-theme-story h2,.north-theme-copy strong,#gallery-heading,.about-stories .text-white) { color:var(--ink); }
+[data-theme=light] :is(.north-event,.north-theme-topline,.north-theme-copy p,.about-stories .text-gray-200,.team-roster-member-role,.team-roster-navigation button) { color:var(--muted); }
+[data-theme=light] :is(.north-lockup-line span:last-child,.north-event span,.text-tedx,.ticket-heading p,.ticket-eyebrow,.partners-title span) { color:#cc0026; }
+[data-theme=light] .north-actions .north-explore:hover { background:#ffcbd3; }
+[data-theme=light] :is(.north-actions .north-tickets,.home-speakers header a,#countdown .count-box:last-child,.home-speakers .seam) { color:white; }
+[data-theme=light] #countdown .count-box:first-child { background:var(--gold); }
+[data-theme=light] #countdown .count-box:nth-child(3) { background:var(--rose); color:var(--rose-ink); }
+[data-theme=light] main .ticket-inclusions li:first-child { color:white !important; }
+[data-theme=light] main .ticket-inclusions li:not(:first-child) { background:white; box-shadow:var(--shadow); }
+[data-theme=light] main .ticket-inclusions .ticket-eyebrow { color:var(--rose-ink); }
+[data-theme=light] main .native-registration :is(input,select) { background:#f5f5f7; border-color:#b7b7bc; }
+[data-theme=light] main .native-registration .native-submit:disabled { background:var(--gold); }
+[data-theme=light] main .faq-card:not([data-open=true]):hover { background:#ededf0; }
+[data-theme=light] main div:has(> .faq-card) .faq-card[data-open=true],
+[data-theme=light] .current-partner-card:nth-child(3) .current-partner-front { background:var(--rose); }
+[data-theme=light] footer.text-white { background:#eaeaed; }
+[data-theme=light] footer a.w-8 { background:white; color:var(--ink); }
+[data-theme=light] .speaker-program { --program-line:#d5d5dc; --program-muted:var(--muted); }
+[data-theme=light] :is(.team-roster-header .team-roster-tabs,main .gallery-tabs[role=tablist],.program-years,.speaker-biography,.about-stories nav,.about-stories section,.north-theme-story,.ca-group) {
+  background:var(--paper); box-shadow:var(--shadow);
+}
+[data-theme=light] main [role=tab][aria-selected=false] { color:var(--muted); }
+[data-theme=light] .team-roster .team-roster-row { background:white; box-shadow:inset 0 -3px var(--site-background); }
+[data-theme=light] .team-roster .team-roster-member { color:var(--ink); }
+[data-theme=light] .team-roster .team-roster-row[aria-current=true],
+[data-theme=light] .about-stories section:target { background:var(--rose); }
+[data-theme=light] .team-roster-row:not([aria-current=true]) .member-switch { background:#e7e7eb; border-color:#b5b5bc; }
+[data-theme=light] .about-stories :is(h1,h2,p) { filter:none; }
+
+@media (min-width:1200px) {
+  .ted-nav-header .ted-nav-inner { display:grid; grid-template-columns:1fr auto 1fr; }
+  .ted-nav-actions { justify-self:end; }
+  .ted-nav-header .ted-brand { justify-self:start; }
+}
+@media (max-width:699px) {
+  [data-theme=light] .ted-nav-header::after { background:linear-gradient(transparent,#f6f6f84d 55%,#f6f6f8eb); }
+}
+[data-theme=light] main .about-stories nav { background:none; box-shadow:none; }
+[data-theme=light] :is(.about-stories nav a,.speaker-program .speaker-links a) { color:var(--ink); background:var(--paper); box-shadow:var(--shadow); }
+[data-theme=light] :is(.about-stories nav a,.speaker-program .speaker-links a):is(:hover,:focus-visible) { background:var(--red); color:white; }
+[data-theme=light] .gallery-collection h2 { color:var(--ink); }
+[data-theme=light] .team-roster .team-roster-header .team-roster-tabs { background:white; }
+[data-theme=light] .team-roster .team-roster-header .team-roster-tabs button[role=tab][aria-selected=false] { color:var(--muted) !important; }
+[data-theme=light] .team-roster .team-roster-navigation button { color:var(--muted); }
+[data-theme=light] .team-roster .team-roster-navigation button:hover { color:var(--red); }
+[data-theme=light] .team-roster .team-roster-tabs button[aria-selected=true] { color:white; }
+[data-theme=light] .program-years a[aria-current] { background:var(--red); color:white; }
+[data-theme=light] .team-roster-member .team-roster-member-role { color:var(--muted); }
+
+/* Browser controls change the visible phone height throughout a swipe.
+   Keep the cached star field stable and the glass blur local to the dock. */
+@media (pointer: coarse) and (max-width: 1199px) {
+  body > .site-star-field { height: 100lvh; overflow: clip; }
+  .ted-nav-header .ted-nav-links[data-live] .dock-surface {
+    -webkit-backdrop-filter: blur(10px) saturate(1.55);
+    backdrop-filter: blur(10px) saturate(1.55);
+  }
+  footer.text-white { padding-bottom: calc(var(--site-bottom-nav-space, 88px) + 28px); }
+}

@@ -49,13 +49,14 @@ export function mountMobileDock(nav: HTMLElement) {
     const step = reduced.matches ? 1 : Math.min(32, now - lastTime) / 310;
     lastTime = now;
     openness += Math.sign(end - openness) * Math.min(step, Math.abs(end - openness));
+    // The border-box observer positions the indicator after layout and before
+    // paint. Reading its bounds here too forces a second layout on scroll.
     renderSize();
-    place();
     if (openness !== end) resizeFrame = requestAnimationFrame(resize);
   }
   // Read the final layout once. Interrupted flights restart at the visible position.
   function place(previous?: DOMRect) {
-    pill.hidden = !selected;
+    if (pill.hidden !== !selected) pill.hidden = !selected;
     if (!selected) return;
     const box = nav.getBoundingClientRect();
     const target = selected.getBoundingClientRect();
@@ -160,7 +161,7 @@ export function mountMobileDock(nav: HTMLElement) {
     travel = 0;
   }
   function sync() {
-    const path = location.pathname.replace(/\/$/, '') || '/';
+    const path = document.body.dataset.pendingTab ?? document.getElementById('route-content')?.dataset.route ?? location.pathname;
     select(links.find(item => (item.pathname.replace(/\/$/, '') || '/') === path));
     lastY = scrollY;
     compact(false);
@@ -176,7 +177,7 @@ export function mountMobileDock(nav: HTMLElement) {
   });
   labels.forEach(label => labelSizes.observe(label));
   const observer = new ResizeObserver(() => place());
-  links.forEach(link => observer.observe(link));
+  links.forEach(link => observer.observe(link, { box: 'border-box' }));
   mobile.addEventListener('change', sync, { signal });
   window.addEventListener('scroll', () => {
     const y = Math.max(0, scrollY);
@@ -216,12 +217,10 @@ export function mountMobileDock(nav: HTMLElement) {
     if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     const link = (event.target as Element).closest<HTMLAnchorElement>('.ted-nav-link');
     if (link) {
-      if (link === selected && !location.hash && !location.search) {
-        event.preventDefault();
-        compact(false);
-        return;
-      }
+      event.preventDefault();
       select(link);
+      compact(false);
+      document.dispatchEvent(new CustomEvent('tedx:select-tab', { detail: link.pathname }));
     }
   }, { signal });
   return () => {

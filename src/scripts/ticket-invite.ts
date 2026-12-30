@@ -229,7 +229,15 @@ function initTicketInvite() {
   }, { capture: true, signal: events.signal });
 
   window.addEventListener('scroll', () => { if (active || playback) schedule(); }, { passive: true, signal: events.signal });
-  window.addEventListener('resize', () => { invalidate(); if (pendingAnchor) requestAnimationFrame(jumpToTicket); }, { signal: events.signal });
+  // The phone stage uses svh, so browser chrome resizes need no new SVG measurements.
+  let previousWidth = window.innerWidth;
+  window.addEventListener('resize', () => {
+    if (phone.matches && previousWidth === window.innerWidth) return;
+    previousWidth = window.innerWidth;
+    invalidate();
+    if (pendingAnchor) requestAnimationFrame(jumpToTicket);
+  }, { signal: events.signal });
+  window.addEventListener('tedx:tab-top', stopPlayback, { signal: events.signal });
   window.addEventListener('wheel', stopPlayback, { passive: true, signal: events.signal });
   window.addEventListener('touchstart', stopPlayback, { passive: true, signal: events.signal });
   window.addEventListener('keydown', event => {
@@ -249,7 +257,7 @@ function initTicketInvite() {
   window.addEventListener('pageshow', () => { invalidate(); if (pendingAnchor) requestAnimationFrame(jumpToTicket); }, { signal: events.signal });
   compact.addEventListener('change', invalidate, { signal: events.signal });
   phone.addEventListener('change', invalidate, { signal: events.signal });
-  const sizes = new ResizeObserver(invalidate); sizes.observe(reveal);
+  const sizes = new ResizeObserver(invalidate); sizes.observe(reveal); sizes.observe(stage);
   const visibility = new IntersectionObserver(entries => { active = entries[0].isIntersecting; if (active) schedule(); }, { rootMargin: '100px' });
   visibility.observe(invite);
   document.fonts.ready.then(() => {

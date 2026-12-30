@@ -1,10 +1,12 @@
 ---
 import { ClientRouter } from "astro:transitions";
+import { activePath } from '../data/navigation';
 import MainHead from "./MainHead.astro";
 import NorthLoader from "../components/NorthLoader.astro";
 import Footer from "../components/Footer.jsx";
 import "../styles/global.css";
 import expressive from "../styles/expressive.css?inline";
+import appearance from "../styles/appearance.css?inline";
 import NavWrapper from "../components/NavWrapper.jsx";
 import StarConstellation from "../components/StarConstellation.jsx";
 const { title = "Default Title", description = "Default Description", showFooter = true } = Astro.props;
@@ -12,6 +14,17 @@ const { title = "Default Title", description = "Default Description", showFooter
 <!doctype html>
 <html lang="en" transition:animate="none">
   <head>
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        try {
+          if (localStorage.getItem('tedx-appearance') === 'light') root.dataset.theme = 'light';
+        } catch {}
+        document.addEventListener('astro:before-swap', event => {
+          event.newDocument.documentElement.dataset.theme = root.dataset.theme || 'dark';
+        });
+      })();
+    </script>
     <ClientRouter fallback="swap" />
     <MainHead title={title} description={description} canonical={Astro.url.href} />
     <script is:inline>
@@ -68,17 +81,16 @@ const { title = "Default Title", description = "Default Description", showFooter
   </head>
   <body class="text-white overflow-x-hidden min-h-screen relative isolate">
     <NorthLoader />
-    <div class="fixed inset-0 -z-10 pointer-events-none"><StarConstellation transition:persist="stars" client:load /></div>
+    <div class="site-star-field fixed inset-0 -z-10 pointer-events-none"><StarConstellation transition:persist="stars" client:load /></div>
     <NavWrapper transition:persist="dock" pathname={Astro.url.pathname} client:load />
     <script>
       import { swapFunctions } from 'astro:transitions/client';
+      import '../scripts/appearance.js';
       import '../scripts/press-motion';
       import '../scripts/tab-cache';
       import { activePath, navigation } from '../data/navigation';
       const tabIndex = (url: URL) => navigation.findIndex(tab => tab.href === activePath(url.pathname));
-      const positions = new Map<string, number>();
-      const key = (url: URL) => url.pathname.replace(/\/$/, '') + url.search;
-      let restore: number | undefined;
+
       document.addEventListener('astro:before-swap', event => {
         // Preserve the live glass dock, canvas and shared styles in place. Astro
         // still manages scripts, metadata, history and routing for each page.
@@ -92,26 +104,31 @@ const { title = "Default Title", description = "Default Description", showFooter
             swapFunctions.swapBodyElement(incoming, current);
           };
         }
-        const from = tabIndex(event.from);
+        const from = navigation.findIndex(tab => tab.href === current?.dataset.route);
         const to = tabIndex(event.to);
         const page = event.newDocument.querySelector<HTMLElement>('#page-transition');
         if (page && from >= 0 && to >= 0 && from !== to && !event.to.hash) {
           page.dataset.slide = to > from ? 'forward' : 'back';
         }
-        positions.set(key(event.from), window.scrollY);
-        restore = event.navigationType === 'push' && !event.to.hash && key(event.to) !== key(event.from)
-          ? positions.get(key(event.to)) : undefined;
+        if (event.info?.dock) {
+          // The content has its own slide. Do not snapshot the dock or old page.
+          // A skipped native transition rejects ready with AbortError by design.
+          void event.viewTransition.ready.catch(error => {
+            if (error.name !== 'AbortError') console.error(error);
+          });
+          event.viewTransition.skipTransition();
+          event.to.href = new URL(event.info.ticket ? '/#ticket-prices' : '/', location.origin).href;
+        }
       });
       document.addEventListener('astro:after-swap', () => {
-        if (restore !== undefined) window.scrollTo({ top: restore, behavior: 'instant' });
         if (location.hash === '#ticket-prices' && document.documentElement.dataset.motion !== 'reduced')
           document.documentElement.classList.add('ticket-entry');
       });
     </script>
-    <div id="route-content" style="display: contents">
+    <div id="route-content" data-route={activePath(Astro.url.pathname)} style="display: contents">
       <div id="page-transition" class="site-page min-h-screen"><main><slot /></main></div>
       {showFooter && <Footer />}
     </div>
-    <style is:inline set:html={expressive}></style>
+    <style is:inline set:html={expressive + '\n' + appearance}></style>
   </body>
 </html>

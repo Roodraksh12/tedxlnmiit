@@ -1,3 +1,4 @@
+import { Moon, Sun } from "lucide-react";
 import React from "react";
 import { FaInstagram, FaLinkedinIn, FaYoutube } from "react-icons/fa";
 
@@ -137,6 +138,10 @@ const Footer = () => {
           <FaYoutube aria-hidden="true" />
         </a>
       </div>
+      <button className="appearance-switch" type="button" role="switch" aria-label="Light mode" aria-checked="false">
+        <Sun aria-hidden="true" size={17} />
+        <Moon aria-hidden="true" size={16} />
+      </button>
     </footer>
   );
 };

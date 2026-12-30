@@ -341,7 +341,20 @@ main .film-play-label { background: var(--rose) !important; color: var(--rose-in
 main .film-preview:enabled:hover .film-play-label { background: var(--red) !important; color: white !important; }
 main .home-speakers .stage { border-radius: clamp(24px,3vw,42px) !important; }
 main .home-speakers header { border: none !important; }
-main .home-speakers header a { padding: 12px 20px !important; }
+@media (max-width: 700px) {
+  main .home-speakers header { gap: 8px; padding-bottom: 14px; }
+  main .home-speakers header h2 { font-size: clamp(1.25rem, 6.7vw, 2rem); }
+  main .home-speakers header a {
+    flex: none;
+    gap: 4px;
+    min-height: 44px;
+    padding: 0 clamp(10px, 3vw, 16px);
+    font: 500 clamp(.72rem, 3.1vw, .875rem)/1.2 var(--font-primary);
+    letter-spacing: -.02em;
+    white-space: nowrap;
+  }
+  main .home-speakers header a svg { width: 15px; height: 15px; }
+}
 
 
 @media (min-width:701px) and (max-width:950px) {

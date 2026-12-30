@@ -23,22 +23,46 @@ export function createNorthPetals(lockup: HTMLElement, stage: HTMLElement, headi
   let seed = 2143;
   const random = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296);
 
-  function lines(bounds: DOMRect) {
-    const rect = logo?.getBoundingClientRect();
+  // Measure once per layout change, then follow the same transforms as the DOM.
+  let originX = 0, originY = 0, pivotX = 0, pivotY = 0;
+  let glyphs: DOMRect[] = [];
+  function measureGlyphs() {
+    const elements = [lockup, compass, ...(logo ? [logo] : [])];
+    for (const el of elements) el.style.transform = 'none';
+    const bounds = canvas!.getBoundingClientRect();
+    const box = lockup.getBoundingClientRect();
+    const art = compass.getBoundingClientRect();
+    originX = box.left + box.width / 2 - bounds.left;
+    originY = box.top + box.height / 2 - bounds.top;
+    pivotX = art.left + art.width * .54 - bounds.left;
+    pivotY = art.top + art.height * .45 - bounds.top;
+    glyphs = [logo, ...spans].map(el => {
+      const rect = el?.getBoundingClientRect() ?? box;
+      return new DOMRect(rect.left - bounds.left - originX, rect.top - bounds.top - originY,
+        rect.width, rect.height);
+    });
+    for (const el of elements) el.style.removeProperty('transform');
+  }
+  function lines(dx: number, dy: number, factor: number) {
+    const project = ({x, y, width, height}: DOMRect) => ({
+      left: originX + dx + x * factor, top: originY + dy + y * factor,
+      width: width * factor, height: height * factor,
+    });
+    const rect = logo && project(glyphs[0]);
     const bands = rect ? logoBands.map(([start, end]) => ({
-      x: rect.left - bounds.left, y: rect.top - bounds.top + rect.height * start,
+      x: rect.left, y: rect.top + rect.height * start,
       width: rect.width, height: rect.height * (end - start), text: "",
       font: "", spacing: "0px", color: "", band: [start, end] as number[] | undefined, supporting: false,
     })) : [];
     return bands.concat(spans.flatMap((span, index) => {
-      const rect = span.getBoundingClientRect();
+      const rect = project(glyphs[index + 1]);
       if (!rect.width || !rect.height) return [];
       const style = typography[index];
       const scale = rect.height / style.height;
       const isSupporting = supporting.includes(span);
       const text = span.textContent ?? "";
       return [{
-        x: rect.left - bounds.left, y: rect.top - bounds.top,
+        x: rect.left, y: rect.top,
         width: rect.width, height: rect.height, text: isSupporting ? text.toUpperCase() : text,
         font: `${style.weight} ${style.size * scale}px "${style.family}"`,
         spacing: `${style.spacing * scale}px`,
@@ -111,6 +135,7 @@ export function createNorthPetals(lockup: HTMLElement, stage: HTMLElement, headi
     petals = [];
     light = nextLight;
     const resolution = light || compact ? 1 : Math.min(devicePixelRatio || 1, 1.5);
+    measureGlyphs();
     typography = spans.map(span => {
       const style = getComputedStyle(span);
       return {
@@ -135,7 +160,7 @@ export function createNorthPetals(lockup: HTMLElement, stage: HTMLElement, headi
   shape.quadraticCurveTo(-.12, -.78, 1, -.22);
   shape.quadraticCurveTo(.40, .84, -1, 0);
 
-  function paint(progress: number) {
+  function paint(progress: number, dx: number, dy: number, scale: number, artX: number, artY: number) {
     if (painted) ctx.clearRect(0, 0, width, height);
     painted = false;
     const returnStart = compact ? .65 : .70;
@@ -146,10 +171,7 @@ export function createNorthPetals(lockup: HTMLElement, stage: HTMLElement, headi
       return;
     }
 
-    // Read all transformed boxes together, before writing title opacity.
-    const bounds = canvas.getBoundingClientRect();
-    const geometry = lines(bounds);
-    const art = compass.getBoundingClientRect();
+    const geometry = lines(dx, dy, scale);
     if (!petals.length) petals = makePetals(geometry);
     if (!petals.length) return;
     painted = true;
@@ -179,8 +201,8 @@ export function createNorthPetals(lockup: HTMLElement, stage: HTMLElement, headi
       ctx.globalAlpha = 1;
     }
 
-    const hubX = art.left - bounds.left + art.width * .54;
-    const hubY = art.top - bounds.top + art.height * .45;
+    const hubX = pivotX + artX;
+    const hubY = pivotY + artY;
     const spread = Math.min(compact ? 72 : 170, width * .21);
     const collect = ease(progress, compact ? .36 : .41, compact ? .67 : .73);
 
@@ -214,5 +236,10 @@ export function createNorthPetals(lockup: HTMLElement, stage: HTMLElement, headi
     ctx.globalAlpha = 1;
   }
 
-  return { paint, resize };
+  function prepare(dx: number, dy: number, scale: number) {
+    if (!width || !height || petals.length || (logo && !logo.naturalWidth)) return;
+    const geometry = lines(dx, dy, scale);
+    if (geometry.length) petals = makePetals(geometry);
+  }
+  return { paint, resize, prepare };
 }
