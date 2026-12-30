@@ -92,7 +92,8 @@
 @media(min-width:1500px) { .ted-nav-link { font-size: 14px; }.ted-brand img { width: 190px; } }
 @media(max-width:1199px) {
   astro-dev-toolbar { display: none; }
-  :root { --site-bottom-nav-space: calc(76px + env(safe-area-inset-bottom, 0px)); }
+  :root { --dock-bottom: calc(26px + env(safe-area-inset-bottom, 0px));
+    --site-bottom-nav-space: calc(68px + var(--dock-bottom)); }
   body { padding-bottom: var(--site-bottom-nav-space); }
   .site-page:has(.team-roster) { min-height: calc(100dvh - var(--site-bottom-nav-space)); }
   .ted-nav-header { padding-inline: clamp(12px, 4vw, 28px); }
@@ -103,7 +104,7 @@
     --dock-duration: 340ms;
     --dock-ease: cubic-bezier(.22, .8, .24, 1);
     position: fixed;
-    inset: auto 0 calc(10px + env(safe-area-inset-bottom, 0px));
+    inset: auto 0 var(--dock-bottom);
     width: min(calc(100% - 32px), 328px);
     margin-inline: auto;
     display: grid;

@@ -1,12 +1,14 @@
 import { createNorthPetals } from "./north-petals";
 
-const hero = document.querySelector<HTMLElement>('[data-north-hero]');
-const stage = hero?.querySelector<HTMLElement>('.north-layout');
-const course = document.querySelector<HTMLElement>('[data-north-course]');
+document.addEventListener('astro:page-load', () => {
+  const hero = document.querySelector<HTMLElement>('[data-north-hero]');
+  const stage = hero?.querySelector<HTMLElement>('.north-layout');
+  const course = document.querySelector<HTMLElement>('[data-north-course]');
 
-if (hero && stage && course && CSS.supports('clip-path', 'polygon(0 0, 100% 0, 0 100%)')) {
-  initNorthJourney(hero, stage, course);
-}
+  if (hero && stage && course && CSS.supports('clip-path', 'polygon(0 0, 100% 0, 0 100%)')) {
+    initNorthJourney(hero, stage, course);
+  }
+});
 
 function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLElement) {
   const motion = matchMedia('(prefers-reduced-motion: no-preference)');
@@ -21,7 +23,12 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
   const copy = lockup.parentElement!;
   const compass = stage.querySelector<HTMLElement>('.north-compass')!;
   const pieces = [...stage.querySelectorAll<HTMLElement>('.north-piece')];
-  const petals = createNorthPetals(hero, stage, title, compass);
+  // Keep per-frame changes local so unrelated descendants don't inherit them.
+  const layer = (name: string) => stage.querySelector<HTMLElement | SVGElement>('.north-' + name)!.style;
+  const detailsLayer = layer('details'), artwork = layer('art'), orbit = layer('orbit');
+  const arcLayer = layer('orbit-arc'), lockLayer = layer('orbit-lock'), bearing = layer('bearing');
+  const cue = layer('scroll-cue'), intro = layer('intro'), sky = layer('sky');
+  const petals = createNorthPetals(lockup, stage, title, compass);
   const arrivals = [[.15, .51], [.21, .56], [.26, .62], [.31, .67]];
   const clamp = (value: number) => Math.min(1, Math.max(0, value));
   let frame = 0;
@@ -64,25 +71,27 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
     const trace = phase(progress, .68, .91);
     const lock = clamp((progress - .65) / .19);
 
-    hero.style.setProperty('--north-center', String(center));
-    hero.style.setProperty('--north-art-center', String(artCenter));
-    hero.style.setProperty('--north-lift', String(gather * center));
+    lockup.style.setProperty('--north-center', String(center));
+    compass.style.setProperty('--north-art-center', String(artCenter));
+    lockup.style.setProperty('--north-lift', String(gather * center));
     const titleScale = 1 + (initialTitleScale - 1) * center * (1 - .32 * gather);
-    hero.style.setProperty('--north-title-scale', String(titleScale));
-    hero.style.setProperty('--north-art-scale', String(1 + (mobile ? .035 : .09) * gather * artCenter - .04 * handoff));
-    hero.style.setProperty('--north-assembled', String(assembled));
-    hero.style.setProperty('--north-details', String(details));
-    hero.style.setProperty('--north-details-visible', details > .04 ? 'visible' : 'hidden');
-    hero.style.setProperty('--north-handoff', String(handoff));
-    hero.style.setProperty('--north-arc', String(arc));
-    hero.style.setProperty('--north-orbit-opacity', String(phase(progress, .12, .36) * (1 - phase(progress, .70, .73))));
-    hero.style.setProperty('--north-lock', String(Math.sin(lock * Math.PI) * .52));
-    hero.style.setProperty('--north-lock-scale', String(1 + lock * .17));
-    hero.style.setProperty('--north-trace', String(trace));
-    hero.style.setProperty('--north-cue', String(1 - phase(progress, .06, .32)));
-    hero.style.setProperty('--north-intro', String(1 - phase(progress, .03, .16)));
-    hero.style.setProperty('--north-intro-visibility', progress < .16 ? 'visible' : 'hidden');
-    hero.style.setProperty('--north-lockup-line', String(1 - phase(progress, .26, .43)));
+    lockup.style.setProperty('--north-title-scale', String(titleScale));
+    compass.style.setProperty('--north-art-scale', String(1 + (mobile ? .035 : .09) * gather * artCenter - .04 * handoff));
+    artwork.setProperty('--north-assembled', String(assembled));
+    detailsLayer.setProperty('--north-details', String(details));
+    detailsLayer.setProperty('--north-details-visible', details > .04 ? 'visible' : 'hidden');
+    compass.style.setProperty('--north-handoff', String(handoff));
+    arcLayer.setProperty('--north-arc', String(arc));
+    orbit.setProperty('--north-orbit-opacity', String(phase(progress, .12, .36) * (1 - phase(progress, .70, .73))));
+    lockLayer.setProperty('--north-lock', String(Math.sin(lock * Math.PI) * .52));
+    lockLayer.setProperty('--north-lock-scale', String(1 + lock * .17));
+    bearing.setProperty('--north-trace', String(trace));
+    cue.setProperty('--north-cue', String(1 - phase(progress, .06, .32)));
+    const opening = String(1 - phase(progress, .03, .16));
+    sky.opacity = intro.opacity = opening;
+    compass.style.setProperty('--north-details', String(details));
+    intro.setProperty('--north-intro-visibility', progress < .16 ? 'visible' : 'hidden');
+    lockup.style.setProperty('--north-lockup-line', String(1 - phase(progress, .26, .43)));
     countdown?.style.setProperty('--countdown-trace', String(phase(progress, .90, 1)));
 
     pieces.forEach((piece, index) => {
@@ -90,7 +99,7 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
       piece.style.setProperty('--piece-distance', String(1 - phase(progress, from, to)));
       piece.style.setProperty('--piece-opacity', String(phase(progress, from, from + .14) * (1 - assembled)));
     });
-    petals?.paint(progress);
+    petals?.paint(hero.classList.contains('is-pinned') ? progress : 0);
   }
 
   function paint(position: number) {
@@ -143,7 +152,7 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
     mobile = matchMedia('(max-width: 700px)').matches;
     const available = parseFloat(getComputedStyle(stage).minHeight) || viewport - header;
     const pinned = motion.matches && stage.offsetHeight <= available + 2;
-    initialTitleScale = Math.min(mobile ? 1.07 : 1.36, stage.clientWidth * .94 / Math.max(1, title.offsetWidth));
+    initialTitleScale = Math.min(mobile ? Math.min(1.52, stage.clientHeight * .23 / Math.max(1,title.offsetHeight)) : 1.48, stage.clientWidth * .94 / Math.max(1, title.offsetWidth));
 
     start = hero.getBoundingClientRect().top + scrollY - header;
     travel = pinned
@@ -159,7 +168,7 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
     const artY = pinned ? stage.clientHeight * (mobile ? .59 : .50) - compass.offsetTop - compass.offsetHeight * .45 : 0;
     hero.style.setProperty('--north-art-x', `${artX}px`);
     hero.style.setProperty('--north-art-y', `${artY}px`);
-    hero.classList.toggle('is-assembling', motion.matches);
+    hero.classList.toggle('is-assembling', pinned);
     hero.classList.toggle('is-pinned', pinned);
 
     measureCourse();
@@ -189,12 +198,14 @@ function initNorthJourney(hero: HTMLElement, stage: HTMLElement, course: HTMLEle
   });
   measure();
 
-  import.meta.hot?.dispose(() => {
+  const dispose = () => {
     controller.abort();
     sizes.disconnect();
     courseSize.disconnect();
     cancelAnimationFrame(frame);
     hero.classList.remove('is-pinned', 'is-assembling');
-    paint(start);
-  });
+    // The outgoing page is being detached. Do not force a final layout during the swap.
+  };
+  document.addEventListener('astro:before-swap', dispose, { once: true });
+  import.meta.hot?.dispose(dispose);
 }

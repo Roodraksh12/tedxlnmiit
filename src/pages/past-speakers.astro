@@ -104,93 +104,98 @@ const editions: Array<{
 </MainLayout>
 
 <script>
-  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-edition-link]")];
-  const sections = [...document.querySelectorAll<HTMLElement>("[data-edition]")];
+  document.addEventListener('astro:page-load', () => {
+    const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-edition-link]")];
+    const sections = [...document.querySelectorAll<HTMLElement>("[data-edition]")];
 
-  function syncEdition(animate = false) {
-    const hash = location.hash.slice(1);
-    const year = hash.replace(/^lineup-/, "");
-    const selected = sections.find(section => section.id === year) ?? sections[0];
+    if (!sections.length) return;
+    function syncEdition(animate = false) {
+      const hash = location.hash.slice(1);
+      const year = hash.replace(/^lineup-/, "");
+      const selected = sections.find(section => section.id === year) ?? sections[0];
 
-    const changed = selected?.hidden;
-    for (const section of sections) section.hidden = section !== selected;
-    if (animate && changed && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      selected?.querySelectorAll(".edition-portraits > *").forEach((portrait, index) => {
-        portrait.getAnimations().forEach(animation => animation.cancel());
-        portrait.animate(
-          [{ clipPath: "inset(100% 0 0)", opacity: .45 }, { clipPath: "inset(0 0 0)", opacity: 1 }],
-          { delay: index * 55, duration: 460, easing: "cubic-bezier(.2,.72,.24,1)", fill: "backwards" },
-        );
+      const changed = selected?.hidden;
+      for (const section of sections) section.hidden = section !== selected;
+      if (animate && changed && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        selected?.querySelectorAll(".edition-portraits > *").forEach((portrait, index) => {
+          portrait.getAnimations().forEach(animation => animation.cancel());
+          portrait.animate(
+            [{ clipPath: "inset(100% 0 0)", opacity: .45 }, { clipPath: "inset(0 0 0)", opacity: 1 }],
+            { delay: index * 55, duration: 460, easing: "cubic-bezier(.2,.72,.24,1)", fill: "backwards" },
+          );
+        });
+      }
+      for (const link of links) {
+        if (link.dataset.editionLink === selected?.id) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      }
+    }
+
+    for (const link of links) {
+      link.addEventListener("click", event => {
+        if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (location.hash !== link.hash) history.pushState(history.state, "", link.hash);
+        syncEdition(true);
       });
     }
-    for (const link of links) {
-      if (link.dataset.editionLink === selected?.id) link.setAttribute("aria-current", "true");
-      else link.removeAttribute("aria-current");
-    }
-  }
 
-  for (const link of links) {
-    link.addEventListener("click", event => {
-      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      event.preventDefault();
-      if (location.hash !== link.hash) history.pushState(null, "", link.hash);
-      syncEdition(true);
-    });
-  }
+    syncEdition();
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    const onHash = () => syncEdition(true);
+    window.addEventListener("hashchange", onHash);
+    document.addEventListener("astro:before-swap", () => window.removeEventListener("hashchange", onHash), { once: true });
 
-  syncEdition();
-  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
-  window.addEventListener("hashchange", () => syncEdition(true));
+    const reduceBiographyMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    for (const details of document.querySelectorAll<HTMLDetailsElement>(".speaker-biography")) {
+      const summary = details.querySelector("summary")!;
+      const content = details.querySelector<HTMLElement>(".biography-window")!;
+      const copy = content.querySelector("p")!;
+      let opening = false;
+      let resize: Animation | undefined;
+      let reveal: Animation | undefined;
 
-  const reduceBiographyMotion = matchMedia("(prefers-reduced-motion: reduce)");
-  for (const details of document.querySelectorAll<HTMLDetailsElement>(".speaker-biography")) {
-    const summary = details.querySelector("summary")!;
-    const content = details.querySelector<HTMLElement>(".biography-window")!;
-    const copy = content.querySelector("p")!;
-    let opening = false;
-    let resize: Animation | undefined;
-    let reveal: Animation | undefined;
-
-    summary.addEventListener("click", event => {
-      if (reduceBiographyMotion.matches && !resize) return;
-      event.preventDefault();
-      const expand = resize ? !opening : !details.open;
-      const start = details.open ? content.getBoundingClientRect().height : 0;
-      const opacity = details.open ? getComputedStyle(copy).opacity : "0";
-      resize?.cancel();
-      reveal?.cancel();
-      if (reduceBiographyMotion.matches) {
-        resize = reveal = undefined;
-        details.open = expand;
-        delete details.dataset.biographyTarget;
-        return;
-      }
-
-      opening = expand;
-      details.open = true;
-      details.dataset.biographyTarget = expand ? "open" : "closed";
-      const duration = expand ? 360 : 300;
-      const motion = content.animate(
-        [{ height: `${start}px` }, { height: `${expand ? content.scrollHeight : 0}px` }],
-        { duration, easing: "cubic-bezier(.2,.74,.26,1)", fill: "both" },
-      );
-      resize = motion;
-      reveal = copy.animate(
-        [{ opacity, filter: expand ? "blur(2px)" : "blur(0)" },
-         { opacity: expand ? 1 : 0, filter: expand ? "blur(0)" : "blur(2px)" }],
-        { duration: expand ? 240 : 130, delay: expand ? 85 : 0, easing: "ease-out", fill: "both" },
-      );
-      motion.onfinish = () => {
-        if (resize !== motion) return;
-        details.open = expand;
-        delete details.dataset.biographyTarget;
-        resize = undefined;
-        motion.cancel();
+      summary.addEventListener("click", event => {
+        if (reduceBiographyMotion.matches && !resize) return;
+        event.preventDefault();
+        const expand = resize ? !opening : !details.open;
+        const start = details.open ? content.getBoundingClientRect().height : 0;
+        const opacity = details.open ? getComputedStyle(copy).opacity : "0";
+        resize?.cancel();
         reveal?.cancel();
-        reveal = undefined;
-      };
-    });
-  }
+        if (reduceBiographyMotion.matches) {
+          resize = reveal = undefined;
+          details.open = expand;
+          delete details.dataset.biographyTarget;
+          return;
+        }
+
+        opening = expand;
+        details.open = true;
+        details.dataset.biographyTarget = expand ? "open" : "closed";
+        const duration = expand ? 360 : 300;
+        const motion = content.animate(
+          [{ height: `${start}px` }, { height: `${expand ? content.scrollHeight : 0}px` }],
+          { duration, easing: "cubic-bezier(.2,.74,.26,1)", fill: "both" },
+        );
+        resize = motion;
+        reveal = copy.animate(
+          [{ opacity, filter: expand ? "blur(2px)" : "blur(0)" },
+           { opacity: expand ? 1 : 0, filter: expand ? "blur(0)" : "blur(2px)" }],
+          { duration: expand ? 240 : 130, delay: expand ? 85 : 0, easing: "ease-out", fill: "both" },
+        );
+        motion.onfinish = () => {
+          if (resize !== motion) return;
+          details.open = expand;
+          delete details.dataset.biographyTarget;
+          resize = undefined;
+          motion.cancel();
+          reveal?.cancel();
+          reveal = undefined;
+        };
+      });
+    }
+  });
 </script>
 
 <style>

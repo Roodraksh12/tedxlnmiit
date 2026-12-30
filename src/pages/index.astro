@@ -177,7 +177,7 @@ import Aftermovie from "../components/Aftermovie.astro";
 
 
 <!-- COUNTDOWN SCRIPT -->
-<script type="module">
+<script type="module" data-astro-rerun>
   const EVENT_ISO = '2027-01-10T00:00:00+05:30';
 
   (function initCountdown() {
@@ -187,6 +187,7 @@ import Aftermovie from "../components/Aftermovie.astro";
     const secondsEl = document.getElementById('seconds');
     const statusEl = document.getElementById('countdown-status');
     let interval;
+    document.addEventListener('astro:before-swap', () => clearInterval(interval), { once: true });
     const target = new Date(EVENT_ISO).getTime();
 
     function update() {

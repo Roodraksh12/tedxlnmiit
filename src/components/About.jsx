@@ -40,10 +40,15 @@ const About = () => {
   ];
 
   return (
-    <div className="w-full">
+    <div className="about-stories">
+      <nav aria-label="About topics">
+        {["TEDxLNMIIT", "TED", "TEDx"].map((label, i) =>
+          <a key={label} href={`#about-${i+1}`}>{label}</a>
+        )}
+      </nav>
       {sections.map((sec) => (
         <section
-          key={sec.id}
+          key={sec.id} id={`about-${sec.id}`}
           className="relative w-full flex items-center justify-center py-20"
         >
           <div className="absolute inset-0" />

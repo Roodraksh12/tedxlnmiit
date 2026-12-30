@@ -123,46 +123,49 @@ const email = "tedxlnmiit@lnmiit.ac.in";
 </article>
 
 <script>
-  const compass = document.querySelector<HTMLElement>("[data-ca-compass]");
-  const items = [...document.querySelectorAll<HTMLElement>(".ca [data-bearing]")];
-  const readout = document.querySelector<HTMLElement>("[data-ca-readout]");
-  const label = document.querySelector<HTMLElement>("[data-ca-label]");
-  const marks = [...document.querySelectorAll<SVGCircleElement>(".ca-compass [data-mark]")];
+  document.addEventListener('astro:page-load', () => {
+    const compass = document.querySelector<HTMLElement>("[data-ca-compass]");
+    const items = [...document.querySelectorAll<HTMLElement>(".ca [data-bearing]")];
+    const readout = document.querySelector<HTMLElement>("[data-ca-readout]");
+    const label = document.querySelector<HTMLElement>("[data-ca-label]");
+    const marks = [...document.querySelectorAll<SVGCircleElement>(".ca-compass [data-mark]")];
 
-  if (compass && readout && label && items.length) {
-    let angle = 0;
-    let scrolled: HTMLElement | undefined;
-    let hovered: HTMLElement | undefined;
-    let shown: HTMLElement | undefined;
+    if (compass && readout && label && items.length) {
+      let angle = 0;
+      let scrolled: HTMLElement | undefined;
+      let hovered: HTMLElement | undefined;
+      let shown: HTMLElement | undefined;
 
-    const point = (item: HTMLElement | undefined) => {
-      if (item === shown) return;
-      shown = item;
-      const bearing = item ? Number(item.dataset.bearing) : 0;
-      const delta = ((bearing - angle) % 360 + 540) % 360 - 180;
-      angle += delta;
-      compass.style.setProperty("--needle", `${angle}deg`);
-      readout.textContent = `${String(bearing).padStart(3, "0")}°`;
-      label.textContent = item ? item.lastElementChild?.textContent ?? "" : "North";
-      items.forEach(entry => entry.toggleAttribute("data-active", entry === item));
-      marks.forEach(mark => mark.toggleAttribute("data-active", item !== undefined && Number(mark.dataset.mark) === bearing));
-    };
-    const update = () => point(hovered ?? scrolled);
+      const point = (item: HTMLElement | undefined) => {
+        if (item === shown) return;
+        shown = item;
+        const bearing = item ? Number(item.dataset.bearing) : 0;
+        const delta = ((bearing - angle) % 360 + 540) % 360 - 180;
+        angle += delta;
+        compass.style.setProperty("--needle", `${angle}deg`);
+        readout.textContent = `${String(bearing).padStart(3, "0")}°`;
+        label.textContent = item ? item.lastElementChild?.textContent ?? "" : "North";
+        items.forEach(entry => entry.toggleAttribute("data-active", entry === item));
+        marks.forEach(mark => mark.toggleAttribute("data-active", item !== undefined && Number(mark.dataset.mark) === bearing));
+      };
+      const update = () => point(hovered ?? scrolled);
 
-    items.forEach(item => {
-      item.addEventListener("pointerenter", () => { hovered = item; update(); });
-      item.addEventListener("pointerleave", () => { if (hovered === item) hovered = undefined; update(); });
-    });
+      items.forEach(item => {
+        item.addEventListener("pointerenter", () => { hovered = item; update(); });
+        item.addEventListener("pointerleave", () => { if (hovered === item) hovered = undefined; update(); });
+      });
 
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) scrolled = entry.target as HTMLElement;
-        else if (scrolled === entry.target) scrolled = undefined;
-      }
-      update();
-    }, { rootMargin: "-48% 0px -48% 0px" });
-    items.forEach(item => observer.observe(item));
-  }
+      const observer = new IntersectionObserver(entries => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) scrolled = entry.target as HTMLElement;
+          else if (scrolled === entry.target) scrolled = undefined;
+        }
+        update();
+      }, { rootMargin: "-48% 0px -48% 0px" });
+      items.forEach(item => observer.observe(item));
+      document.addEventListener('astro:before-swap', () => observer.disconnect(), { once: true });
+    }
+  });
 </script>
 
 <style>

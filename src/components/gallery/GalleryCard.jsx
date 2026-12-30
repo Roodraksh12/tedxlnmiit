@@ -8,7 +8,7 @@ const GalleryCard = ({ image1, image2, eager }) => {
           relative
           overflow-hidden
           transition-all duration-500
-          rounded-none hover:rounded-[70px]
+          rounded-[28px] hover:rounded-[46px] active:rounded-[12px]
           brightness-90
           group-hover/gallery:brightness-55
 
@@ -33,7 +33,7 @@ const GalleryCard = ({ image1, image2, eager }) => {
           relative
           overflow-hidden
           transition-all duration-500
-          rounded-none hover:rounded-[70px]
+          rounded-[28px] hover:rounded-[46px] active:rounded-[12px]
           brightness-90
           group-hover/gallery:brightness-75
           hover:!brightness-110

@@ -1,5 +1,12 @@
 ---
 import Ticket from './Ticket.jsx';
+import { MicVocal, MessagesSquare, Utensils, IdCard } from 'lucide-react';
+const benefits = [
+  [MicVocal, 'On stage', 'All talks and storytelling sessions'],
+  [MessagesSquare, 'Community', 'Conversations with fellow attendees'],
+  [Utensils, 'Food & drinks', 'Curated meals and refreshments'],
+  [IdCard, 'Your event kit', 'Official TEDx badge and goodies'],
+] as const;
 ---
 <section id="book-tickets" class="ticket-invite" data-ticket-invite aria-label="Tickets and registration">
   <div id="ticket-prices" class="ticket-destination" tabindex="-1" aria-label="Ticket registration"></div>
@@ -47,7 +54,11 @@ import Ticket from './Ticket.jsx';
 </dialog>
 <section class="ticket-inclusions" aria-labelledby="ticket-inclusions-title">
   <div><p class="ticket-eyebrow">MORE THAN A SEAT</p><h2 id="ticket-inclusions-title">Come for the talks.<br />Leave with a new perspective.</h2></div>
-  <ul><li>Access to all talks &amp; storytelling sessions</li><li>Conversations with a community of change-makers</li><li>Curated meals &amp; refreshments</li><li>Attendee goodies &amp; your official TEDx badge</li></ul>
+  <ul>
+    {benefits.map(([Icon, title, description]) => (
+      <li><Icon size={26} strokeWidth={1.7} aria-hidden="true" /><strong>{title}</strong><span>{description}</span></li>
+    ))}
+  </ul>
 </section>
 <style>
 .ticket-registration{position:fixed;inset:0;width:min(1160px,calc(100% - 48px));max-width:none;max-height:calc(100dvh - 24px);margin:auto;padding:24px;border:1px solid #ffffff30;border-radius:14px;background:#141014;color:#f5f2eb;overflow-y:auto;overscroll-behavior:contain}
@@ -117,8 +128,8 @@ import Ticket from './Ticket.jsx';
 .ticket-eyebrow { color:var(--color-tedx); margin-bottom:18px; }
 .ticket-inclusions h2 { font-size:clamp(24px,3vw,36px); line-height:1.25; letter-spacing:-.04em; font-weight:500; }
 .ticket-inclusions ul { list-style:none; padding:0; }
-.ticket-inclusions li { padding:15px 0; border-bottom:1px solid #ffffff20; color:#c7c0c3; font-size:13px; }
-.ticket-inclusions li::before { content:'↗'; color:var(--color-tedx); margin-right:14px; }
+
+
 @media(max-width:700px) {
   .ticket-invite { --stage-height:calc(100svh - var(--nav-space) - var(--site-bottom-nav-space, 0px)); }
   .is-scroll-invite { height:auto; }
@@ -132,86 +143,87 @@ import Ticket from './Ticket.jsx';
 </style>
 <script>
 import '../scripts/ticket-invite';
+  document.addEventListener('astro:page-load', () => {
+    const registration = document.querySelector<HTMLDialogElement>('#ticket-registration');
+    const title = registration?.querySelector('h2');
+    const nativeForm = registration?.querySelector<HTMLFormElement>('#native-registration');
+    const choices = document.querySelectorAll<HTMLButtonElement>('[data-registration-native]');
 
-const registration = document.querySelector<HTMLDialogElement>('#ticket-registration');
-const title = registration?.querySelector('h2');
-const nativeForm = registration?.querySelector<HTMLFormElement>('#native-registration');
-const choices = document.querySelectorAll<HTMLButtonElement>('[data-registration-native]');
+    if (registration && title && nativeForm) {
+      const emailLabel = nativeForm.querySelector('[data-registration-email-label]');
+      const instituteFields = nativeForm.querySelectorAll<HTMLElement>('[data-lnmiit-only]');
+      let audience: string | undefined;
+      const submit = nativeForm.querySelector<HTMLButtonElement>('.native-submit')!;
+      const status = nativeForm.querySelector<HTMLElement>('[role="status"]')!;
+      let available = false;
+      let pending = false;
+      fetch('/api/registrations').then(response => response.json()).then(data => {
+        available = data.enabled === true;
+        submit.disabled = !available;
+        status.textContent = available ? '' : 'Registration is currently unavailable.';
+      }).catch(() => { status.textContent = 'Registration is currently unavailable.'; });
 
-if (registration && title && nativeForm) {
-  const emailLabel = nativeForm.querySelector('[data-registration-email-label]');
-  const instituteFields = nativeForm.querySelectorAll<HTMLElement>('[data-lnmiit-only]');
-  let audience: string | undefined;
-  const submit = nativeForm.querySelector<HTMLButtonElement>('.native-submit')!;
-  const status = nativeForm.querySelector<HTMLElement>('[role="status"]')!;
-  let available = false;
-  let pending = false;
-  fetch('/api/registrations').then(response => response.json()).then(data => {
-    available = data.enabled === true;
-    submit.disabled = !available;
-    status.textContent = available ? '' : 'Registration is currently unavailable.';
-  }).catch(() => { status.textContent = 'Registration is currently unavailable.'; });
-
-  nativeForm.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (!available || pending || !audience) return;
-    const form = new FormData(nativeForm);
-    const screenshot = form.get('paymentScreenshot');
-    if (!(screenshot instanceof File) || screenshot.size > 3000000 || !screenshot.size) {
-      status.textContent = 'Choose a payment screenshot up to 3 MB.';
-      return;
-    }
-    pending = submit.disabled = true;
-    status.textContent = 'Saving your registration…';
-    try {
-      const paymentScreenshot = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result));
-        reader.onerror = reject;
-        reader.readAsDataURL(screenshot);
+      nativeForm.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!available || pending || !audience) return;
+        const form = new FormData(nativeForm);
+        const screenshot = form.get('paymentScreenshot');
+        if (!(screenshot instanceof File) || screenshot.size > 3000000 || !screenshot.size) {
+          status.textContent = 'Choose a payment screenshot up to 3 MB.';
+          return;
+        }
+        pending = submit.disabled = true;
+        status.textContent = 'Saving your registration…';
+        try {
+          const paymentScreenshot = await new Promise<string>((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result));
+            reader.onerror = reject;
+            reader.readAsDataURL(screenshot);
+          });
+          const response = await fetch('/api/registrations', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ...Object.fromEntries(form), audience, paymentScreenshot }),
+          });
+          if (response.status === 201) {
+            nativeForm.reset();
+            status.textContent = 'Registration received. Your payment is pending verification.';
+          } else if (response.status === 409) {
+            status.textContent = 'This payment reference is already registered.';
+          } else {
+            status.textContent = 'Unable to save your details. Check your entries and try again.';
+          }
+        } catch {
+          status.textContent = 'Connection interrupted. Retry with the same payment reference.';
+        } finally {
+          pending = submit.disabled = false;
+          status.scrollIntoView({ block: 'nearest' });
+        }
       });
-      const response = await fetch('/api/registrations', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...Object.fromEntries(form), audience, paymentScreenshot }),
+      registration.querySelector('[data-close-registration]')?.addEventListener('click', () => registration.close());
+      registration.addEventListener('close', () => {
+        for (const choice of choices) choice.setAttribute('aria-expanded', 'false');
       });
-      if (response.status === 201) {
-        nativeForm.reset();
-        status.textContent = 'Registration received. Your payment is pending verification.';
-      } else if (response.status === 409) {
-        status.textContent = 'This payment reference is already registered.';
-      } else {
-        status.textContent = 'Unable to save your details. Check your entries and try again.';
+      for (const button of choices) {
+        button.addEventListener('click', () => {
+          const nextAudience = button.dataset.registrationNative;
+          if (audience !== nextAudience) nativeForm.reset();
+          audience = nextAudience;
+          const isLnmiit = audience === 'lnmiit';
+          if (emailLabel) emailLabel.textContent = isLnmiit ? 'LNMIIT email' : 'Email address';
+          for (const field of instituteFields) {
+            field.hidden = !isLnmiit;
+            const control = field.querySelector<HTMLInputElement | HTMLSelectElement>('input, select');
+            if (control) control.disabled = !isLnmiit;
+          }
+          const category = button.getAttribute('aria-label')?.replace(/^Register as /, '') || button.textContent?.trim();
+          title.textContent = `Ticket registration · ${category}`;
+          registration.scrollTop = 0;
+          registration.showModal();
+          for (const choice of choices) choice.setAttribute('aria-expanded', String(choice === button));
+        });
       }
-    } catch {
-      status.textContent = 'Connection interrupted. Retry with the same payment reference.';
-    } finally {
-      pending = submit.disabled = false;
-      status.scrollIntoView({ block: 'nearest' });
     }
   });
-  registration.querySelector('[data-close-registration]')?.addEventListener('click', () => registration.close());
-  registration.addEventListener('close', () => {
-    for (const choice of choices) choice.setAttribute('aria-expanded', 'false');
-  });
-  for (const button of choices) {
-    button.addEventListener('click', () => {
-      const nextAudience = button.dataset.registrationNative;
-      if (audience !== nextAudience) nativeForm.reset();
-      audience = nextAudience;
-      const isLnmiit = audience === 'lnmiit';
-      if (emailLabel) emailLabel.textContent = isLnmiit ? 'LNMIIT email' : 'Email address';
-      for (const field of instituteFields) {
-        field.hidden = !isLnmiit;
-        const control = field.querySelector<HTMLInputElement | HTMLSelectElement>('input, select');
-        if (control) control.disabled = !isLnmiit;
-      }
-      const category = button.getAttribute('aria-label')?.replace(/^Register as /, '') || button.textContent?.trim();
-      title.textContent = `Ticket registration · ${category}`;
-      registration.scrollTop = 0;
-      registration.showModal();
-      for (const choice of choices) choice.setAttribute('aria-expanded', String(choice === button));
-    });
-  }
-}
 </script>

@@ -118,120 +118,127 @@ const localVideo = existsSync(`public${videoPath}`);
 </style>
 
 <script>
-  type VideoPlayer = {
-    cueVideoById(videoId: string): void;
-    playVideo(): void;
-    destroy(): void;
-  };
-  type PlayerEvent = { target: VideoPlayer; data: number };
-  type YouTubeApi = {
-    Player: new (frame: HTMLIFrameElement, options: {
-      events: {
-        onReady(event: { target: VideoPlayer }): void;
-        onStateChange(event: PlayerEvent): void;
-        onError(event: PlayerEvent): void;
-      };
-    }) => VideoPlayer;
-  };
+  document.addEventListener('astro:page-load', () => {
+    type VideoPlayer = {
+      cueVideoById(videoId: string): void;
+      playVideo(): void;
+      destroy(): void;
+    };
+    type PlayerEvent = { target: VideoPlayer; data: number };
+    type YouTubeApi = {
+      Player: new (frame: HTMLIFrameElement, options: {
+        events: {
+          onReady(event: { target: VideoPlayer }): void;
+          onStateChange(event: PlayerEvent): void;
+          onError(event: PlayerEvent): void;
+        };
+      }) => VideoPlayer;
+    };
 
-  const browser = window as Window & { YT?: YouTubeApi; onYouTubeIframeAPIReady?: () => void };
-  const film = document.querySelector<HTMLElement>('#aftermovie');
+    const browser = window as Window & { YT?: YouTubeApi; onYouTubeIframeAPIReady?: () => void };
+    const film = document.querySelector<HTMLElement>('#aftermovie');
 
-  const button = film?.querySelector<HTMLButtonElement>('[data-film-play]');
-  if (film && button) initializeFilm(film, button);
+    const button = film?.querySelector<HTMLButtonElement>('[data-film-play]');
+    if (film && button) initializeFilm(film, button);
 
-  function initializeFilm(section: HTMLElement, preview: HTMLButtonElement) {
-    const host = section.querySelector<HTMLElement>('[data-film-player]')!;
-    const status = section.querySelector('[data-film-status]')!;
-    const videoId = section.dataset.videoId!;
-    let player: VideoPlayer | undefined;
-    let timeout = 0;
-    let playRequested = false;
+    function initializeFilm(section: HTMLElement, preview: HTMLButtonElement) {
+      const host = section.querySelector<HTMLElement>('[data-film-player]')!;
+      const status = section.querySelector('[data-film-status]')!;
+      const videoId = section.dataset.videoId!;
+      let player: VideoPlayer | undefined;
+      let timeout = 0;
+      let playRequested = false;
 
-    function showFallback(code?: number) {
-      if (section.dataset.videoState === 'error') return;
-      section.dataset.videoState = 'error';
-      clearTimeout(timeout);
-      const shouldFocus = host.contains(document.activeElement);
-      player?.destroy();
-      host.replaceChildren();
-      host.hidden = true;
-      preview.hidden = false;
-      preview.disabled = true;
-      status.textContent = code === 101 || code === 150
-        ? 'Inline playback is unavailable on this address.'
-        : 'The aftermovie player couldn’t load.';
-      if (shouldFocus) {
-        status.setAttribute('tabindex', '-1');
-        (status as HTMLElement).focus({ preventScroll: true });
+      function showFallback(code?: number) {
+        if (section.dataset.videoState === 'error') return;
+        section.dataset.videoState = 'error';
+        clearTimeout(timeout);
+        const shouldFocus = host.contains(document.activeElement);
+        player?.destroy();
+        host.replaceChildren();
+        host.hidden = true;
+        preview.hidden = false;
+        preview.disabled = true;
+        status.textContent = code === 101 || code === 150
+          ? 'Inline playback is unavailable on this address.'
+          : 'The aftermovie player couldn’t load.';
+        if (shouldFocus) {
+          status.setAttribute('tabindex', '-1');
+          (status as HTMLElement).focus({ preventScroll: true });
+        }
       }
-    }
 
-    function mountPlayer() {
-      if (section.dataset.videoState !== 'loading' || !browser.YT?.Player) return;
-      const iframe = document.createElement('iframe');
-      const source = new URL('https://www.youtube.com/embed/' + videoId);
-      source.search = new URLSearchParams({ enablejsapi: '1', playsinline: '1', rel: '0', origin: location.origin }).toString();
-      iframe.src = source.href;
-      iframe.title = section.dataset.videoTitle!;
-      iframe.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
-      iframe.allowFullscreen = true;
-      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
-      host.replaceChildren(iframe);
-      host.hidden = false;
+      function mountPlayer() {
+        if (section.dataset.videoState !== 'loading' || !browser.YT?.Player) return;
+        const iframe = document.createElement('iframe');
+        const source = new URL('https://www.youtube.com/embed/' + videoId);
+        source.search = new URLSearchParams({ enablejsapi: '1', playsinline: '1', rel: '0', origin: location.origin }).toString();
+        iframe.src = source.href;
+        iframe.title = section.dataset.videoTitle!;
+        iframe.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+        iframe.allowFullscreen = true;
+        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+        host.replaceChildren(iframe);
+        host.hidden = false;
 
-      try {
-        player = new browser.YT.Player(iframe, {
-          events: {
-            onReady({ target }) {
-              target.cueVideoById(videoId);
+        try {
+          player = new browser.YT.Player(iframe, {
+            events: {
+              onReady({ target }) {
+                target.cueVideoById(videoId);
+              },
+              onStateChange({ data, target }) {
+                if (data !== 5 || section.dataset.videoState !== 'loading') return;
+                clearTimeout(timeout);
+                section.dataset.videoState = 'ready';
+                status.textContent = '';
+                const shouldFocus = document.activeElement === preview;
+                preview.hidden = true;
+                if (shouldFocus) iframe.focus({ preventScroll: true });
+                if (playRequested) target.playVideo();
+              },
+              onError: ({ data }) => showFallback(data),
             },
-            onStateChange({ data, target }) {
-              if (data !== 5 || section.dataset.videoState !== 'loading') return;
-              clearTimeout(timeout);
-              section.dataset.videoState = 'ready';
-              status.textContent = '';
-              const shouldFocus = document.activeElement === preview;
-              preview.hidden = true;
-              if (shouldFocus) iframe.focus({ preventScroll: true });
-              if (playRequested) target.playVideo();
-            },
-            onError: ({ data }) => showFallback(data),
-          },
-        });
-      } catch {
-        showFallback();
+          });
+        } catch {
+          showFallback();
+        }
       }
-    }
 
-    function prepare() {
-      if (section.dataset.videoState) return;
-      section.dataset.videoState = 'loading';
-      timeout = window.setTimeout(() => showFallback(), 8000);
-      if (browser.YT?.Player) {
-        mountPlayer();
-      } else {
-        browser.onYouTubeIframeAPIReady = mountPlayer;
-        const script = document.createElement('script');
-        script.src = 'https://www.youtube.com/iframe_api';
-        script.async = true;
-        script.addEventListener('error', () => showFallback(), { once: true });
-        document.head.append(script);
+      function prepare() {
+        if (section.dataset.videoState) return;
+        section.dataset.videoState = 'loading';
+        timeout = window.setTimeout(() => showFallback(), 8000);
+        if (browser.YT?.Player) {
+          mountPlayer();
+        } else {
+          browser.onYouTubeIframeAPIReady = mountPlayer;
+          const script = document.createElement('script');
+          script.src = 'https://www.youtube.com/iframe_api';
+          script.async = true;
+          script.addEventListener('error', () => showFallback(), { once: true });
+          document.head.append(script);
+        }
       }
+
+      preview.disabled = false;
+      preview.addEventListener('click', () => {
+        playRequested = true;
+        status.textContent = 'Loading the aftermovie…';
+        prepare();
+      });
+
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+        prepare();
+      });
+      observer.observe(section);
+      document.addEventListener('astro:before-swap', () => {
+        observer.disconnect();
+        clearTimeout(timeout);
+        player?.destroy();
+      }, { once: true });
     }
-
-    preview.disabled = false;
-    preview.addEventListener('click', () => {
-      playRequested = true;
-      status.textContent = 'Loading the aftermovie…';
-      prepare();
-    });
-
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      observer.disconnect();
-      prepare();
-    });
-    observer.observe(section);
-  }
+  });
 </script>

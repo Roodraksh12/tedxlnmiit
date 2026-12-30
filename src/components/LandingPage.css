@@ -399,7 +399,8 @@
 }
 
 @media (max-width: 700px) {
-  .north-hero { overflow-anchor: none; }
+  /* Keep restored scroll stable when the pinned hero adds its travel distance. */
+  html:has(.north-hero) { overflow-anchor: none; }
   .north-layout {
     grid-template-columns: 1fr;
     min-height: max(0px, calc(100svh - var(--site-header-height) - var(--site-bottom-nav-space, 0px)));
@@ -445,7 +446,7 @@
   }
 }
 
-@media (max-width: 700px) and (max-height: 720px) {
+@media (max-width: 700px) and (max-height: 800px) {
   .north-layout {
     gap: 10px;
     padding-block: 18px 12px;
@@ -484,4 +485,30 @@
     transform: none;
     opacity: 1;
   }
+}
+
+.north-sky {
+  display: none;
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  translate: -50% -50%;
+  width: min(82%, 76svh, 850px);
+  pointer-events: none;
+  opacity: var(--north-intro, 1);
+  background: radial-gradient(closest-side, #bf002024, #96001912 65%, transparent);
+}
+.is-pinned .north-sky { display: block; }
+@media (max-width: 700px) {
+  .north-sky { top: 45%; width: min(110%, calc(var(--north-stage-height) * .83)); }
+  .north-layout { grid-template-columns: minmax(0, 1fr); }
+  main .north-hero .north-intro { justify-content:center; bottom: 44px; }
+  main .north-hero .north-intro .north-intro-event {
+    display:flex; align-items:center; gap:12px; padding:0; background:transparent;
+  }
+  main .north-hero .north-intro .north-intro-event time { font-size:clamp(.78rem,3.6vw,1rem); }
+  main .north-hero .north-intro .north-intro-event span {
+    margin:0; border-left:2px solid #eb0028; padding-left:12px; line-height:1.1;
+  }
+  main .north-hero .north-layout .north-scroll-cue { bottom:0; padding:7px; }
 }

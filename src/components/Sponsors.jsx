@@ -139,8 +139,11 @@ function CurrentPartnerPlaceholder({ domain }) {
       onClick={handleClick}
     >
       <span className="current-partner-inner">
-        <span className="current-partner-face current-partner-front" aria-hidden="true" />
+        <span className="current-partner-face current-partner-front" aria-hidden="true">
+          <span className="partner-switch"><svg viewBox="0 0 20 20" stroke="currentColor" strokeWidth="2"><path d="M5 5L15 15M15 5L5 15" /></svg></span>
+        </span>
         <span className="current-partner-face current-partner-back" aria-hidden="true">
+          <span className="partner-switch"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 10L8 14L16 6" /></svg></span>
           <span className="current-partner-domain-label">Domain</span>
           <span className="current-partner-domain">{domain}</span>
         </span>

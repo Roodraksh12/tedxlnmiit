@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 
 const collections = [
   { slug: "speakers", title: "Speakers", label: "Speakers" },
@@ -34,12 +36,14 @@ export default function Gallery() {
 
   const selectCollection = (index) => {
     setActiveIndex(index);
-    window.history.replaceState(null, "", `#${collections[index].slug}`);
+    window.history.replaceState(window.history.state, "", `#${collections[index].slug}`);
   };
 
   const handleTabKeyDown = (event, index) => {
     let nextIndex;
-    if (event.key === "ArrowRight") nextIndex = (index + 1) % collections.length;
+    if ((event.key === "ArrowDown" || event.key === "ArrowUp") && matchMedia("(max-width: 899px)").matches)
+      nextIndex = (index + 2) % collections.length;
+    else if (event.key === "ArrowRight") nextIndex = (index + 1) % collections.length;
     else if (event.key === "ArrowLeft") nextIndex = (index - 1 + collections.length) % collections.length;
     else if (event.key === "Home") nextIndex = 0;
     else if (event.key === "End") nextIndex = collections.length - 1;
@@ -50,11 +54,28 @@ export default function Gallery() {
   };
 
   const { slug, title, photos } = collections[activeIndex];
+  const viewer = useRef(null);
+  const swipe = useRef(null);
+  const [photo, setPhoto] = useState(null);
+  const [direction, setDirection] = useState(0);
+  const advance = step => {
+    setDirection(step);
+    setPhoto(i => (i + step + photos.length) % photos.length);
+  };
+
+  useEffect(() => {
+    if (photo !== null && !viewer.current.open) viewer.current.showModal();
+  }, [photo]);
+
+  useEffect(() => {
+    viewer.current.close();
+  }, [activeIndex]);
 
   return (
     <section className="mx-auto max-w-[1440px] px-4 pt-12 pb-20 sm:px-8 lg:pt-16" aria-labelledby="gallery-heading">
       <h1 id="gallery-heading" className="mb-8 text-center text-5xl font-extrabold text-white sm:text-7xl">Gallery</h1>
-      <div role="tablist" aria-label="Gallery collections" className="mb-10 flex flex-wrap justify-center gap-3">
+      <div role="tablist" aria-label="Gallery collections" className="gallery-tabs mb-10"
+        style={{ "--column": activeIndex % 2, "--row": Math.floor(activeIndex / 2), "--index": activeIndex }}>
         {collections.map(({ slug: tabSlug, title: tabTitle }, index) => (
           <button
             key={tabSlug}
@@ -66,7 +87,7 @@ export default function Gallery() {
             tabIndex={index === activeIndex ? 0 : -1}
             onClick={() => selectCollection(index)}
             onKeyDown={(event) => handleTabKeyDown(event, index)}
-            className={`rounded-lg border px-4 py-2 text-white transition-colors ${index === activeIndex ? "border-tedx bg-tedx" : "border-white/25 hover:border-tedx"}`}
+            className="gallery-tab"
           >{tabTitle}</button>
         ))}
       </div>
@@ -75,6 +96,7 @@ export default function Gallery() {
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 lg:gap-5">
             {photos.map(({ src, alt }, index) => (
               <li key={src} className={`aspect-[4/3] overflow-hidden rounded-lg border border-white/10 bg-black [content-visibility:auto]${index === 0 ? ' gallery-photo-lead' : ''}`}>
+                <button className="gallery-open" type="button" onClick={() => setPhoto(index)} aria-label={`Enlarge ${alt}`}>
                 <img
                   className="block h-full w-full object-cover"
                   src={src}
@@ -84,10 +106,37 @@ export default function Gallery() {
                   fetchPriority={index === 0 ? 'high' : undefined}
                   decoding="async"
                 />
+                </button>
               </li>
             ))}
           </ul>
         </section>
+      <dialog ref={viewer} className="photo-viewer" aria-label="Photo viewer"
+        onClose={() => { setDirection(0); setPhoto(null); }}
+        onClick={e => { if (e.target === e.currentTarget) viewer.current.close(); }}
+        onKeyDown={e => {
+          if (e.key === "ArrowLeft") advance(-1);
+          if (e.key === "ArrowRight") advance(1);
+        }}>
+        {photo !== null && <>
+          <img style={{ "--direction": direction }} key={photos[photo].src} {...photos[photo]}
+            onTouchStart={e => { swipe.current = e.touches.length === 1 ? e.touches[0] : null; }}
+            onTouchEnd={e => {
+              if (!swipe.current) return;
+              const end = e.changedTouches[0];
+              const dx = end.clientX - swipe.current.clientX;
+              const dy = end.clientY - swipe.current.clientY;
+              if (Math.abs(dx) > Math.max(48, Math.abs(dy))) advance(dx < 0 ? 1 : -1);
+              swipe.current = null;
+            }} />
+          <div className="photo-controls">
+            <button type="button" aria-label="Previous photo" onClick={() => advance(-1)}><ChevronLeft /></button>
+            <button type="button" aria-label="Next photo" onClick={() => advance(1)}><ChevronRight /></button>
+            <span aria-live="polite">{photo + 1} / {photos.length}</span>
+            <button type="button" aria-label="Close viewer" onClick={() => viewer.current.close()}><X /></button>
+          </div>
+        </>}
+      </dialog>
     </section>
   );
 }

@@ -1,0 +1,780 @@
+/* XGram's peach surfaces, mint selection and red actions. */
+:root {
+  --site-background: #f9e9d9;
+  --paper: #fff9f5;
+  --ink: #261c17;
+  --muted: #625248;
+  --mint: #a8edb2;
+  --mint-ink: #123f26;
+  --rose: #fbd7d7;
+  --rose-ink: #8d1025;
+  --gold: #ffdfa4;
+  --red: #ea0028;
+  --ticket-surface: var(--red);
+  --motion: cubic-bezier(.2,0,0,1);
+  --spring: linear(0,.13 8%,.54 21%,.9 38%,1.035 57%,1 100%);
+  --shadow: 0 6px 18px #4f26151a, 0 2px 5px #4f261514;
+}
+body, .north-hero, .home-countdown, .home-speakers, .ticket-invite, .ticket-inclusions,
+main section:has(.current-partners-grid), footer.text-white { color: var(--ink); }
+body > .fixed.inset-0 canvas { filter: invert(1); opacity: .22; mix-blend-mode: multiply; }
+.north-loader-panel, .ticket-navigation-veil, html.ticket-entry::before { background: var(--site-background); }
+.north-loader-star { background: #b88472; }
+.ted-brand img, .north-title-logo, footer img[alt*="TEDx"] { filter: none; }
+.north-lockup-line, .north-intro-event time, .north-statement { color: var(--ink); }
+.north-intro-event span, .north-event, .film-status { color: var(--muted); }
+.north-intro { border-color: #68432b30; }
+.north-intro-event::before { height: 3px; border-radius: 3px; }
+.north-orbit-ticks { stroke: var(--ink); }
+.north-lockup-line span:last-child, .north-event span, .ticket-heading p, .ticket-eyebrow { color: #bf0024; }
+.north-scroll-cue {
+  background: var(--rose);
+  border-radius: 18px;
+  padding: 8px;
+}
+.north-actions { gap: 4px; }
+.north-actions a, .home-speakers header a, .ticket-slide-control, .ticket-slide-fallback,
+main a.bg-tedx, .native-submit, .registration-pay {
+  transition: border-radius 360ms var(--motion), scale 380ms var(--spring, cubic-bezier(.2,.8,.2,1)), background-color 200ms;
+}
+.north-actions a { min-height: 52px; padding: 0 22px; }
+.north-actions .north-tickets { border-radius: 30px 9px 9px 30px; }
+.north-actions .north-explore {
+  text-decoration: none;
+  background: var(--rose);
+  color: var(--rose-ink);
+  border-radius: 9px 30px 30px 9px;
+}
+.north-actions .north-explore:hover { background: #fac8cc; color: var(--rose-ink); }
+.north-actions .north-tickets:hover, main a.bg-tedx:hover { background: #cc0024; }
+.north-actions a:active, .home-speakers header a:active, main a.bg-tedx:active {
+  border-radius: 12px;
+  scale: .96;
+  transition-duration: 100ms;
+}
+
+/* Retain the site's drag, swipe and collapsing-dock handlers. */
+.ted-nav-header::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 -32px;
+  z-index: -1;
+  background: linear-gradient(var(--site-background) 60%, #080808ee var(--site-header-height), transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  mask: none;
+}
+.ted-nav-links, .ted-nav-links::before {
+  background: var(--paper);
+  border: 0;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+}
+.ted-nav-links { box-shadow: var(--shadow); padding: 5px; }
+.ted-nav-links::after { box-shadow: none; }
+@media (min-width:1200px) {
+  .ted-nav-header .ted-nav-links[data-glass-host] {
+    background: var(--paper) !important;
+    box-shadow: var(--shadow) !important;
+    border-radius: 32px;
+    padding: 6px;
+  }
+}
+.ted-nav-links canvas, .ticket-slide-glass { visibility: hidden; }
+.ted-nav-links .ted-nav-link, .ted-nav-links .ted-nav-reopen { color: var(--ink); }
+.ted-nav-links .ted-nav-link:is(:hover,:focus-visible) { background: #efdfce; color: var(--ink); }
+.ted-nav-links .ted-nav-highlight {
+  background: var(--red);
+  box-shadow: none;
+  transition: opacity 180ms, border-radius 340ms var(--motion);
+}
+.ted-nav-links:not([data-dock-landing]) .ted-nav-link[aria-current] .ted-nav-highlight { opacity: 1; }
+.ted-nav-links .ted-nav-link:is([aria-current],[data-landing]) { color: var(--ink); }
+.ted-nav-links .ted-nav-link:active .ted-nav-highlight { border-radius: 12px; }
+.ted-nav-mobile-label { filter: none; }
+.ted-nav-header a:focus-visible, .ted-nav-reopen:focus-visible { outline-color: var(--rose-ink); }
+.ticket-slide-control, .ticket-slide-fallback { border: 0; background: var(--red); box-shadow: 0 3px 6px #74041420; }
+.ticket-slide-control[data-phase="pressing"] { border-radius: 16px; transition-duration: 120ms; }
+.ticket-slide-control .ticket-slide-thumb, .ticket-slide-control[data-glass-drawn] .ticket-slide-thumb {
+  visibility: visible;
+  box-shadow: none;
+  border: none;
+  background: var(--paper);
+}
+.ticket-slide-control[data-phase="pressing"] .ticket-slide-thumb { background: var(--red); }
+.ticket-slide-control[data-phase="pressing"] .ticket-slide-icon { color: var(--ink); filter: none; }
+@media (max-width:480px) {
+  .north-actions a { font-size: .76rem; padding-inline: 14px; gap: 6px; }
+  .north-actions a svg { width: 16px; }
+}
+
+/* Connected countdown tiles and the original curtain stage. */
+.countdown-layout { border: 0; gap: 22px; }
+.countdown-layout::before { display: none; }
+.countdown-layout h2, .home-speakers h2, .partners-title, main div:has(> .faq-card) + h1 {
+  font: 600 clamp(2rem,4vw,3.7rem)/1.1 var(--font-primary);
+  letter-spacing: -.055em;
+}
+.countdown-layout h2 { font-size: clamp(1.65rem,3vw,2.8rem); }
+#countdown { gap: 5px; }
+#countdown .count-box {
+  background: var(--paper);
+  border: none;
+  padding: 22px 4px;
+  border-radius: 9px;
+  color: var(--ink);
+}
+#countdown .count-box:first-child { border-radius: 30px 9px 9px 30px; background: var(--gold); }
+#countdown .count-box:nth-child(3) { background: var(--rose); }
+#countdown .count-box:last-child { border-radius: 9px 30px 30px 9px; background: var(--red); color: white; }
+#countdown .count-box dt { color: inherit; }
+.home-speakers header { align-items: center; border: none; }
+.home-speakers header a {
+  background: var(--red);
+  color: var(--ink);
+  border-radius: 30px;
+  padding: 12px 20px;
+  font-size: 14px;
+}
+.home-speakers header a svg { color: inherit; }
+.home-speakers .stage { border-radius: clamp(24px,3vw,42px); }
+.home-speakers .hint {
+  background: var(--paper);
+  color: var(--rose-ink);
+  padding: 10px 18px;
+  border-radius: 24px;
+  text-shadow: none;
+}
+.home-speakers .seam { color: #fff; }
+.home-speakers .grip:active .hint { scale: .96; }
+.home-speakers .grip .hint { transition: scale .35s var(--spring, cubic-bezier(.2,.8,.2,1)); }
+.home-speakers .grip:focus-visible { border-radius: inherit; }
+
+/* The ticket's original transforms, clip paths, price and timing stay in the site scripts. */
+.ticket-lettering text { fill: var(--ink); }
+.ticket-scroll-cue, .ticket-footnote { color: var(--muted); }
+.ticket-invite-title:focus-visible { outline-color: var(--rose-ink); }
+.admission-ticket { border-radius: 30px; --ticket-paper: var(--paper); }
+.admission-actions button { background: var(--paper); border-radius: 24px 24px 8px 8px; }
+.admission-actions button + button { background: var(--rose); border-radius: 8px 8px 24px 24px; border: none; margin-top: 4px; }
+.admission-actions button:hover, .admission-actions button[aria-expanded="true"] { background: var(--red); }
+.admission-actions button:active { border-radius: 12px; }
+.ticket-registration, .ticket-registration header { background: var(--site-background); color: var(--ink); }
+.ticket-registration { border-radius: 34px; border: none; }
+.ticket-registration header button { border-radius: 50%; background: var(--rose); color: var(--rose-ink); }
+.native-registration fieldset { border: none; background: var(--paper); border-radius: 24px; }
+.native-registration :is(input,select) { background: #f5e8dc; color: var(--ink); border: 1px solid #bcaa9b; border-radius: 14px; }
+.native-registration :is(input,select):focus-visible { outline: 2px solid var(--red); }
+.native-registration .native-submit, .registration-pay { border-radius: 28px; }
+.native-registration .native-submit:disabled { background: #e3d5ca; color: var(--muted); }
+.ticket-inclusions { gap: 36px; align-items: center; }
+main .ticket-inclusions ul { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:8px; margin:0; }
+main .ticket-inclusions li {
+  display:flex; flex-direction:column; padding:clamp(14px,3.8vw,24px);
+  background:linear-gradient(140deg,#201b1c,#131313); border-radius:20px;
+}
+main .ticket-inclusions li:first-child { background:linear-gradient(125deg,#ec002d,#ac001c); }
+main .ticket-inclusions li svg { color:#ff4060; margin-bottom:22px; }
+main .ticket-inclusions li:first-child svg { color:white; }
+main .ticket-inclusions li strong { font-size:clamp(.88rem,3.7vw,1.1rem); letter-spacing:-.035em; line-height:1.25; }
+main .ticket-inclusions li span { margin-top:6px; opacity:.83; font-size:clamp(.75rem,3vw,.86rem); line-height:1.45; }
+.film-frame { border: none; border-radius: clamp(24px,3vw,40px); }
+.film-play-label { background: var(--rose); color: var(--rose-ink); border: 0; transition: scale .4s var(--spring, cubic-bezier(.2,.8,.2,1)),border-radius .35s var(--motion); }
+.film-preview:enabled:hover .film-play-label { background: var(--red); color: white; scale: 1.12; }
+.film-preview:active .film-play-label { border-radius: 16px; scale: .95; }
+
+/* Tonal partner tiles and a grouped FAQ. */
+main section:has(.current-partners-grid) { gap: clamp(38px,5vw,72px); }
+.partners-title, main section:has(.current-partners-grid) span.text-white, main section:has(.current-partners-grid) p.text-gray-200 { color: var(--ink); }
+.partners-title span, main .text-tedx, footer .text-tedx { color: #be0022; }
+.current-partners-grid { gap: 12px; }
+.current-partner-card { border-radius: 32px; transition: border-radius .4s var(--motion),scale .4s var(--spring, cubic-bezier(.2,.8,.2,1)); }
+.current-partner-card:active { border-radius: 14px; scale: .97; }
+.current-partner-inner { box-shadow: none; }
+.current-partner-card .current-partner-front { background: var(--gold); }
+.current-partner-card:nth-child(2) .current-partner-front { background: var(--red); }
+.current-partner-card:nth-child(3) .current-partner-front { background: var(--rose); }
+.current-partner-back { background: #b60023; }
+.current-partner-domain-label { color: white; }
+.current-partner-front::after {
+  content: "";
+  height: 60%;
+  width: 60%;
+  position: absolute;
+  top: -20%;
+  right: -20%;
+  border-radius: 40% 60% 37% 63%;
+  background: #552a1712;
+  transform: rotate(36deg);
+}
+.current-partner-front { overflow: hidden; }
+.current-partner-front::before {
+  content: var(--domain);
+  position: absolute;
+  inset: auto 14px 18px;
+  font-size: clamp(.8rem,1.3vw,1.1rem);
+  font-weight: 600;
+  color: var(--ink);
+  text-align: left;
+}
+.current-partner-card:nth-child(1) { --domain: "Videography"; }
+.current-partner-card:nth-child(2) { --domain: "Residency"; }
+.current-partner-card:nth-child(3) { --domain: "Photography"; }
+.current-partner-front::after {
+  border-radius: 48% 52% 26% 74% / 38% 42% 58% 62%;
+  transition: transform .44s var(--spring, cubic-bezier(.2,.8,.2,1));
+}
+.current-partner-card:hover .current-partner-front::after { transform: rotate(54deg) scale(1.15); }
+
+.previous-partners { border: 0; --partner-gap: 8px; }
+.partner-tile { background: var(--paper); border: 0; border-radius: 24px; padding: 14px 8px; }
+.partner-logo { border-radius: 12px; }
+.partner-name { color: var(--ink); }
+main section:has(.current-partners-grid) .max-w-3xl { background: var(--rose); padding: 34px; border-radius: 36px; margin-inline: 16px; }
+main a.bg-tedx { background: var(--red); color: white; }
+main div:has(> .faq-card) { max-width: 800px; display: grid; gap: 4px; }
+main div:has(> .faq-card) > .faq-card { margin-block: 0; background: var(--paper); border-radius: 7px; }
+main div:has(> .faq-card) > .faq-card:first-child { border-radius: 28px 28px 7px 7px; }
+main div:has(> .faq-card) > .faq-card:last-child { border-radius: 7px 7px 28px 28px; }
+main div:has(> .faq-card) > .faq-card[data-open="true"] { border-radius: 28px; background: var(--red); }
+main .faq-card button, main h1 span.text-white { color: var(--ink); }
+main .faq-card button { font-size: clamp(.96rem,1.5vw,1.12rem); padding: 17px 20px; }
+main .faq-card button::before {
+  content: "?";
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 40px;
+  background: var(--rose);
+  color: var(--rose-ink);
+  border-radius: 50%;
+  transition: border-radius .36s var(--motion),background-color .2s;
+}
+main .faq-card button svg { margin-left: auto; color: var(--rose-ink); }
+main .faq-card[data-open="true"] button::before { background: #d9ffe1; color: var(--ink); border-radius: 14px; }
+main .faq-card[data-open="true"] svg { color: var(--ink); }
+main .faq-answer p { padding: 0 24px 22px 76px; color: var(--ink); }
+main div:has(> .faq-card) > .faq-card:has(button:active) { border-radius: 12px; }
+footer.text-white { margin-top: 44px; border: none; background: #f0ddcb; border-radius: 38px 38px 0 0; }
+footer :is(.text-gray-300,.text-gray-400) { color: var(--muted); }
+footer a:hover { color: var(--rose-ink) !important; }
+footer iframe { border-radius: 20px; }
+footer a.w-8 { background: var(--paper); border-radius: 50%; width: 44px; height: 44px; }
+@media (max-width:700px) {
+  .ticket-inclusions { padding-inline: 20px; }
+  #countdown .count-box { padding: 16px 2px; }
+  main .faq-answer p { padding-left: 20px; }
+  main .faq-card button { gap: 12px; padding: 16px; }
+  main .faq-card button::before { flex-basis: 32px; height: 32px; }
+  .current-partner-card { width: min(42vw,170px); height: min(42vw,170px); }
+  .current-partner-card:last-child { width: min(calc(84vw + 12px),352px); height: 120px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .north-actions a, .home-speakers header a, .ticket-slide-control, .ticket-slide-fallback,
+  main a.bg-tedx, .native-submit, .registration-pay, .ted-nav-highlight, .film-play-label,
+  .current-partner-card, .current-partner-front::after, main .faq-card button::before, .home-speakers .hint { transition: none; }
+}
+main :is(.home-countdown,.ticket-invite,.ticket-inclusions,.ticket-heading h2,.ticket-inclusions li) { color: var(--ink) !important; }
+main .countdown-layout h2 {
+  font: 600 clamp(1.65rem,3vw,2.8rem)/1.1 var(--font-primary) !important;
+  letter-spacing: -.055em;
+}
+main .countdown-layout { border: none !important; }
+main .countdown-layout::before { display: none; }
+main .ticket-lettering text { fill: var(--ink) !important; }
+main :is(.ticket-scroll-cue,.ticket-footnote,.film-status) { color: var(--muted) !important; }
+main .ticket-inclusions li { border: none !important; }
+
+
+
+
+main .ticket-inclusions h2 { font-weight: 600; }
+
+
+
+
+
+main .native-registration fieldset { border: none; background: var(--paper); border-radius: 24px; }
+main .native-registration :is(input,select) { background: #f5e8dc; color: var(--ink); border: 1px solid #bcaa9b; border-radius: 14px; }
+main .native-registration .native-submit, main .registration-pay { border-radius: 28px; }
+main .native-registration .native-submit:disabled { background: #e3d5ca; color: var(--muted); }
+
+
+
+main .faq-card button::before { content: "?" / ""; }
+
+main .north-hero .north-intro-event time { font: 600 clamp(1.1rem,2.1vw,1.6rem)/1.25 var(--font-primary); letter-spacing: -.04em; }
+main .north-hero .north-intro-event span { font-size: .9rem; }
+main .north-hero .north-intro { border: none; }
+main .north-hero .north-intro-event::before { display: none; }
+main .north-hero .north-intro-event { background: var(--paper); border-radius: 24px; padding: 16px 24px; }
+main .north-hero .north-scroll-cue { border-radius: 50%; padding: 12px; }
+
+
+
+
+
+main .north-hero .north-compass { isolation: isolate; }
+main .north-hero .north-compass::before {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  background: #ffdbbd;
+  border-radius: 46% 54% 58% 42% / 56% 45% 55% 44%;
+  opacity: var(--north-details,1);
+  z-index: -1;
+}
+@media (max-width: 700px) {
+  main .north-hero .north-intro-event { padding: 12px 18px; }
+  main .north-hero .north-intro-event span { font-size: .8rem; }
+  main .ticket-inclusions { padding-inline: 20px; }
+}
+
+
+
+main .ticket-inclusions { gap: 36px !important; }
+main .ticket-registration, main .ticket-registration header { color: var(--ink) !important; background: var(--site-background) !important; }
+main .ticket-registration { border-radius: 34px !important; }
+main .film-frame { border: none !important; border-radius: clamp(24px,3vw,40px) !important; }
+main .film-play-label { background: var(--rose) !important; color: var(--rose-ink) !important; }
+main .film-preview:enabled:hover .film-play-label { background: var(--red) !important; color: white !important; }
+main .home-speakers .stage { border-radius: clamp(24px,3vw,42px) !important; }
+main .home-speakers header { border: none !important; }
+main .home-speakers header a { padding: 12px 20px !important; }
+
+
+@media (min-width:701px) and (max-width:950px) {
+  main .north-actions a { font-size: .78rem; padding-inline: 12px; gap: 6px; }
+}
+
+:root {
+  color-scheme: dark;
+  --site-background: #080808;
+  --paper: #191919;
+  --ink: #fff;
+  --muted: #c6c6c6;
+  
+  
+  --rose: #3a0a12;
+  --rose-ink: #ff697f;
+  --gold: #292929;
+  --shadow: 0 8px 24px #0009, inset 0 0 0 1px #ffffff1a;
+}
+body > .fixed.inset-0 canvas { filter: grayscale(1); opacity: .8; mix-blend-mode: screen; }
+.ted-brand img, .north-title-logo, footer img[alt*="TEDx"] { filter: none; }
+.north-loader-star { background: white; }
+main .north-hero .north-compass::before { background: #240008; }
+.north-lockup-line span:last-child, .north-event span, .ticket-heading p, .ticket-eyebrow,
+.partners-title span, main .text-tedx, footer .text-tedx { color: #ff3654; }
+.north-actions .north-explore:hover { background: #570c18; }
+.ted-nav-links .ted-nav-link:is(:hover,:focus-visible) { background: #333; }
+.ted-nav-links .ted-nav-link:is([aria-current],[data-landing]) { color: white; }
+.ted-nav-links .ted-nav-highlight { background: var(--red); }
+
+.ticket-slide-control .ticket-slide-thumb, .ticket-slide-control[data-glass-drawn] .ticket-slide-thumb { background: white; }
+.ticket-slide-control[data-phase="pressing"] .ticket-slide-thumb { background: #151515; }
+.ticket-slide-control[data-phase="pressing"] .ticket-slide-icon { color: white; }
+#countdown .count-box:first-child { background: #222; }
+#countdown .count-box:nth-child(3) { background: #490913; }
+.home-speakers .hint { background: white; color: #111; }
+.admission-ticket { --ticket-paper: white; }
+.admission-actions button { background: white; color: #111; }
+.admission-actions button + button { background: #181818; color: white; }
+.admission-actions button:hover, .admission-actions button[aria-expanded="true"] { background: #3b070e; color: white; }
+.admission-actions button:focus-visible { outline-color: white; }
+main .native-registration :is(input,select) { background: #242424; border-color: #555; }
+main .native-registration .native-submit:disabled { background: #333; }
+main .film-play-label { background: var(--red) !important; color: white !important; }
+.current-partner-front::after { background: #ffffff12; }
+.current-partner-card:nth-child(3) .current-partner-front { background: #470712; }
+.partner-logo img { filter: grayscale(1); }
+main div:has(> .faq-card) > .faq-card[data-open="true"] { background: #500a16; }
+main .faq-card[data-open="true"] button::before { background: var(--red); color: white; }
+main .faq-card[data-open="true"] svg { color: #ff7285; }
+main .faq-card:not([data-open="true"]):hover { background: #262626; }
+footer.text-white { background: #141414; }
+footer a.w-8 { background: #292929; }
+footer iframe { filter: grayscale(1); }
+
+@keyframes expressive-land {
+  from { transform: translateX(var(--landing-x)) scaleX(.7); }
+  48% { transform: translateX(calc(var(--landing-x) * .24)) scaleX(1.22); }
+  to { transform: translateX(0) scaleX(1); }
+}
+.team-roster-header .team-roster-tabs, main [aria-label="Gallery collections"] {
+  background: #1c1c1c;
+  border-radius: 28px;
+  padding: 6px;
+  gap: 4px;
+  backdrop-filter: none;
+}
+main [aria-label="Gallery collections"] { width: fit-content; margin-inline: auto; }
+main [role="tab"] {
+  border: 0;
+  border-radius: 24px;
+  transition: background-color 200ms, border-radius 320ms var(--motion), scale 320ms var(--motion);
+}
+main [role="tab"][aria-selected="true"] { background: var(--red); }
+main [role="tab"]:active { border-radius: 10px; scale: .96; transition-duration: 100ms; }
+.team-roster-row { background: #191919; border-radius: 8px; transition: background-color 200ms, border-radius 320ms var(--motion); }
+.team-roster-row[aria-current="true"] { background: #490916; border-radius: 22px; }
+.team-roster-image, .north-theme-poster, .speaker-card, main .aspect-video { border-radius: 32px; overflow: hidden; }
+.north-theme-story, .ca-group { background: #191919; border-radius: 32px; padding: clamp(20px,4vw,48px); }
+.ca-links a, main a.rounded-full, main a.rounded-lg { border-radius: 28px; transition: border-radius 320ms var(--motion), background-color 200ms; }
+.ca-links a:active, main a.rounded-full:active, main a.rounded-lg:active { border-radius: 10px; }
+main .faq-card button::before, footer a.w-8, .ticket-inclusions li::before, .team-roster-profile {
+  border-radius: 36%;
+  corner-shape: squircle;
+}
+.partner-switch {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  width: 48px;
+  height: 28px;
+  border-radius: 20px;
+  border: 2px solid #aaa;
+  background: #272727;
+  display: flex;
+  align-items: center;
+  padding: 2px;
+  transition: background-color 220ms, border-color 220ms;
+}
+.partner-switch svg {
+  padding: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #aaa;
+  color: #111;
+  transition: translate 280ms var(--motion);
+}
+.is-flipped .partner-switch { background: var(--red); border-color: var(--red); }
+.is-flipped .partner-switch svg { translate: 20px; background: white; color: #a0001d; }
+@media (prefers-reduced-motion: reduce) {
+  .ted-nav-links .ted-nav-link[aria-current] .ted-nav-mobile-label::after,
+  .ted-nav-links [data-landing] .ted-nav-highlight { animation: none; }
+  .partner-switch, .partner-switch svg, main [role="tab"], .team-roster-row, .ca-links a, main a.rounded-full, main a.rounded-lg { transition: none; }
+}
+
+/* A shared solid thumb for roster selection and booking. */
+.team-roster .member-switch {
+  display: flex;
+  align-items: center;
+  width: 46px;
+  height: 28px;
+  border-radius: 24px;
+  border: 2px solid #999;
+  background: #222;
+  padding: 2px;
+  transition: background-color 180ms, border-color 180ms;
+}
+.member-switch svg {
+  width: 20px;
+  height: 20px;
+  padding: 2px;
+  border-radius: 50%;
+  background: #bbb;
+  color: #161616;
+  transition: translate 300ms var(--spring), background-color 180ms;
+}
+.team-roster [aria-current=true] .member-switch { background: var(--red); border-color: var(--red); }
+.team-roster [aria-current=true] .member-switch svg { translate: 18px; background: white; color: #ab001c; }
+.member-switch path, .ticket-slide-icon svg { transition: opacity 150ms, rotate 240ms var(--motion); transform-origin: center; }
+.member-switch .on, [aria-current=true] .member-switch .off { opacity: 0; rotate: -45deg; }
+[aria-current=true] .member-switch .on { opacity: 1; rotate: 0deg; }
+.team-roster .team-roster-row { border: 0; box-shadow: inset 0 -3px #080808; }
+.team-roster .team-roster-row:active .member-switch svg { scale: .86; }
+@media (max-width: 720px), (max-height: 650px) {
+  .team-roster .member-switch { width: 40px; height: 24px; }
+  .team-roster .member-switch svg { width: 16px; height: 16px; }
+  .team-roster [aria-current=true] .member-switch svg { translate: 16px; }
+}
+.ticket-slide .ticket-slide-control { background: #1a1a1a; border: 2px solid #999; box-shadow: none; transition: background-color 220ms, border-color 220ms; }
+.ticket-slide .ticket-slide-control:is(:hover,:focus-visible,[data-phase=pressing],[data-phase=settling],[data-phase=confirmed]) { background: var(--red); border-color: var(--red); border-radius: 40px; }
+.ticket-slide .ticket-slide-control .ticket-slide-thumb { opacity: 1; background: white; scale: calc(1 - .1 * var(--slide-open)); }
+.ticket-slide .ticket-slide-control .ticket-slide-icon { color: #b00021; filter: none; }
+.ticket-slide .ticket-slide-control .ticket-slide-arrow { color: inherit; }
+.ticket-slide .ticket-slide-control :is(.ticket-slide-icon,.ticket-slide-thumb) { left: -2px; width: calc(var(--ticket-slide-height) - 12px); height: calc(var(--ticket-slide-height) - 12px); }
+.ticket-slide .ticket-slide-control .ticket-slide-check { visibility: visible; opacity: 0; rotate: -45deg; }
+.ticket-slide .ticket-slide-control:is([data-phase=settling],[data-phase=confirmed]) .ticket-slide-check { opacity: 1; rotate: 0deg; animation: none; }
+.ticket-slide .ticket-slide-control:is([data-phase=settling],[data-phase=confirmed]) .ticket-slide-arrow { opacity: 0; rotate: 45deg; }
+.gallery-open { display: block; width: 100%; height: 100%; cursor: zoom-in; }
+.gallery-open img { transition: transform 420ms var(--motion); }
+.gallery-open:is(:hover,:focus-visible) img { transform: scale(1.06); }
+.gallery-open:focus-visible { outline: 3px solid white; outline-offset: -5px; }
+.gallery-collection li:has(.gallery-open) { border-radius: 26px; transition: border-radius 240ms var(--motion); }
+.gallery-collection li:has(.gallery-open:active) { border-radius: 10px; }
+body:has(.photo-viewer[open]) { overflow: hidden; }
+.photo-viewer { margin: auto; max-width: 96vw; padding: 8px; background: #171717; color: white; border: none; border-radius: 30px; }
+.photo-viewer::backdrop { background: #000e; }
+.photo-viewer img { max-width: 90vw; max-height: 75dvh; object-fit: contain; border-radius: 22px; animation: photo-enter .32s var(--motion); }
+.photo-controls { display: flex; align-items: center; gap: 4px; padding: 10px 4px 2px; }
+.photo-controls span { margin-inline: auto; font-variant-numeric: tabular-nums; }
+.photo-controls button { cursor: pointer; background: #333; display: grid; place-items: center; width: 50px; height: 46px; border-radius: 26px 8px 8px 26px; transition: scale .3s var(--spring), background-color .18s; }
+.photo-controls button:nth-child(2) { border-radius: 8px 26px 26px 8px; }
+.photo-controls button:last-child { background: var(--red); border-radius: 50%; width: 46px; }
+.photo-controls button:active { scale: .88; }
+.photo-controls button:hover { background: #a30020; }
+@keyframes photo-enter { from { opacity: .3; scale: .96; } }
+@media (prefers-reduced-motion: reduce) {
+  .member-switch, .member-switch svg, .member-switch path, .ticket-slide-icon svg,
+  .ticket-slide .ticket-slide-control, .gallery-open img, .photo-controls button { transition: none; }
+  .photo-viewer img { animation: none; }
+}
+
+@media (max-width: 720px) {
+  .team-roster .member-switch { grid-row: span 2; }
+}
+@media (max-height: 650px) {
+  .team-roster-list[data-dense] .member-switch { grid-row: span 2; }
+}
+@media (min-width: 721px) and (max-width: 1000px) {
+  .team-roster-header .team-roster-tabs { justify-content: center; }
+}
+.ticket-slide .ticket-slide-control:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+
+
+
+.team-roster .team-roster-list { border: 0; }
+.team-roster .team-roster-list li { padding-block: 2px; }
+.team-roster .team-roster-list .team-roster-row {
+  border: 0;
+  border-radius: 24px;
+  box-shadow: none;
+  padding-inline: 12px;
+}
+.team-roster .team-roster-list .team-roster-row:active { border-radius: 14px; }
+.team-roster .team-roster-list[data-dense] .team-roster-row { min-height: min(52px, calc(100cqh / var(--member-count) - 4px)); }
+@media (max-width:720px), (max-height:650px) {
+  .team-roster .team-roster-list .team-roster-row { padding-inline: 7px; min-height: 48px; }
+}
+.about-stories { max-width: 1000px; margin: 36px auto; padding-inline: 16px; }
+.about-stories nav { display: flex; justify-content: center; gap: 4px; margin-bottom: 24px; }
+.about-stories nav a, .north-theme-copy a, .speaker-program .speaker-links a {
+  background: #1b1b1bf5;
+  padding: 12px 20px;
+  border-radius: 28px;
+  transition: background-color 200ms, border-radius 280ms var(--motion);
+}
+.about-stories section { scroll-margin-top: calc(var(--site-header-height) + 18px); background: #161616; border-radius: 34px; margin-bottom: 10px; transition: background-color 300ms; }
+.about-stories section:target { background: #390912; }
+.about-stories nav a:is(:hover,:focus-visible), .north-theme-page .north-theme-copy a, .speaker-program .speaker-links a:hover { background: var(--red); color: white; }
+.north-theme-copy a span { color: inherit; }
+.north-theme-page .north-theme-poster { margin-bottom: 40px; border-radius: 0; }
+.speaker-program .speaker-portrait { border-radius: 28px; overflow: hidden; }
+.speaker-program .speaker-portrait img { transition: scale 360ms var(--motion); }
+.speaker-profile:is(:hover,:focus-within) .speaker-portrait img { scale: 1.04; }
+.speaker-program .speaker-links { flex-wrap: wrap; }
+.speaker-program .speaker-links a { padding: 8px 13px; }
+.speaker-program .speaker-biography[open] .biography-window { animation: photo-enter 270ms var(--motion); }
+:where(button, a, summary):focus-visible { outline: 2px solid white; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .ted-nav-links .ted-nav-mobile-label svg, .about-stories section, .speaker-program .speaker-portrait img { transition: none; }
+  .speaker-program .speaker-biography[open] .biography-window { animation: none; }
+}
+
+/* Persistent dock. Only the incoming content animates during a route swap. */
+html { view-transition-name: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
+::view-transition-group(root) { animation-duration: 0s !important; }
+.dock-surface { position: absolute; pointer-events: none; }
+.dock-indicator { display: none; }
+.ted-nav-links:not([data-live]) .ted-nav-link[aria-current] { background: var(--red); }
+.ted-nav-links[data-live] .dock-indicator:not([hidden]) {
+  display: block; position: absolute; left: 0; top: 50%; translate: 0 -50%;
+  height: 44px; border-radius: 999px; background: var(--red);
+  pointer-events: none; contain: paint;
+}
+.ted-nav-links[data-live] .ted-nav-link { background: transparent; color: #ccc; }
+.ted-nav-links[data-live] .ted-nav-link:is([data-selected],:hover) { color: white; }
+@media(max-width:1199px) {
+  .ted-nav-header .ted-nav-links[data-live] {
+    display: flex; gap: 0;
+    width: max-content !important;
+    max-width: calc(100vw - 16px);
+    bottom: calc(var(--dock-bottom) + 4px);
+    touch-action: none; user-select: none; background: none;
+    padding: 5px;
+    box-shadow: none;
+    border-radius: 999px;
+    transition: none;
+  }
+  .ted-nav-header .ted-nav-links[data-live]::before { display: none; }
+  .ted-nav-header .ted-nav-links[data-live] .dock-surface {
+    position: absolute;
+    pointer-events: none;
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    width: 100%;
+    height: calc(48px + 6px * var(--dock-open, 1));
+    border-radius: inherit;
+    background: #242424f5;
+    box-shadow: inset 0 1px 1px #ffffff38, 0 6px 16px #0006;
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .ted-nav-header .ted-nav-links[data-live] .dock-surface {
+      background: linear-gradient(155deg, #3939397a, #15151594);
+      -webkit-backdrop-filter: blur(15px) saturate(1.55);
+      backdrop-filter: blur(15px) saturate(1.55);
+    }
+  }
+  .ted-nav-links[data-live] .dock-indicator {
+    background: linear-gradient(165deg, #fa1639, #df0026);
+    box-shadow: inset 0 1px 1px #ffffff38;
+    height: 44px;
+    transition: none;
+  }
+
+
+  .ted-nav-links[data-live] .ted-nav-link {
+    flex: 1 1 45px; min-width: 0; width: 45px;
+    transition: color 140ms;
+  }
+  .ted-nav-links[data-live] [data-selected] {
+    flex: 0 0 auto;
+    width: auto;
+    padding-inline: calc(12px - 2px * var(--dock-open, 1)) calc(12px + var(--dock-open, 1) * 1px);
+  }
+  .ted-nav-links[data-live] .ted-nav-option-art { position: relative; }
+  .ted-nav-links[data-live] .ted-nav-link .ted-nav-mobile-label {
+    display: flex; flex-direction: row; justify-content: center; gap: 0;
+    font-size: 11px; line-height: 1.05;
+  }
+  .ted-nav-links[data-live] .ted-nav-link .ted-nav-mobile-label svg { flex-shrink: 0; width: 21px; height: 21px; }
+  .ted-nav-links[data-live] .ted-nav-link[data-selected] svg { stroke-width: 2.4; }
+  .ted-nav-links[data-live] .ted-nav-link:focus-visible { outline: none; }
+  .ted-nav-links[data-live] .ted-nav-link:focus-visible .ted-nav-mobile-label {
+    outline: 2px solid white;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  .dock-caption {
+    width: 0;
+    opacity: 0;
+    white-space: nowrap;
+    font-size: clamp(10.5px, 3vw, 11.5px);
+    pointer-events: none;
+  }
+  .dock-caption > span { display: block; width: max-content; }
+  .ted-nav-links[data-live] [data-selected] .dock-caption {
+    display: block;
+    width: calc(var(--caption-width) * var(--dock-open, 1));
+    margin-left: calc(7px * var(--dock-open, 1));
+    opacity: var(--caption-opacity, 1);
+    visibility: var(--caption-visibility, visible);
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .ted-nav-links[data-live], .ted-nav-links[data-live] *, .ted-nav-links[data-live] *::after { transition: none !important; }
+}
+
+/* Equal cells keep the indicator on a fixed track even when a title wraps. */
+main .gallery-tabs[role="tablist"] {
+  --cell: 52px;
+  width: min(100%, 940px);
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: var(--cell);
+  gap: 4px;
+  padding: 6px;
+  border-radius: 32px;
+}
+.gallery-tabs::before {
+  content: "";
+  position: absolute;
+  top: 6px; left: 6px;
+  width: calc(25% - 6px);
+  height: var(--cell);
+  border-radius: 26px;
+  background: var(--red);
+  transform: translateX(calc(var(--index) * (100% + 4px)));
+  pointer-events: none;
+  z-index: -1;
+}
+main .gallery-tabs .gallery-tab[role="tab"] {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0 8px;
+  min-width: 0;
+  background: transparent;
+  color: #d0d0d0;
+  font-size: clamp(14px, 1.55vw, 16px);
+  line-height: 1.2;
+  text-wrap: balance;
+  text-align: center;
+  border-radius: 26px;
+  transition: color 140ms, background-color 150ms;
+}
+main .gallery-tabs .gallery-tab[aria-selected="true"] { color: white; }
+.gallery-tab:focus-visible { outline: 2px solid white; outline-offset: -3px; }
+@media (hover:hover) {
+  main .gallery-tabs .gallery-tab[aria-selected="false"]:hover { background: #ffffff0e; color: white; }
+}
+@media(max-width:899px) {
+  main .gallery-tabs[role="tablist"] {
+    max-width: 580px;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    border-radius: 28px;
+    margin-bottom: 26px;
+  }
+  .gallery-tabs::before {
+    width: calc(50% - 8px);
+    transform: translate(calc(var(--column) * (100% + 4px)), calc(var(--row) * (100% + 4px)));
+  }
+  main .gallery-tabs .gallery-tab[role="tab"] { font-size: clamp(12px,3.5vw,15px); }
+}
+@media(prefers-reduced-motion:no-preference) {
+  [data-press-motion] { scale: var(--press-scale,1) !important; transition-property: color, background-color, border-radius, opacity !important; }
+  .ted-nav-desktop-label[data-press-motion] { display: inline-block; }
+  .gallery-tabs::before { transition: transform 395ms var(--spring); }
+  .gallery-collection.is-active li:nth-child(-n+6) { animation: tile-arrive 380ms var(--spring) backwards; }
+  .gallery-collection li:nth-child(3n+2) { animation-delay: 35ms; }
+  .gallery-collection li:nth-child(3n) { animation-delay: 70ms; }
+  .photo-viewer[open] img { animation: viewer-arrive 355ms var(--spring); }
+  .photo-viewer[open]::backdrop { animation: shade-in 180ms ease-out; }
+  .faq-card[data-open=true] button::before, .team-roster-row[aria-current=true] .member-switch svg {
+    animation: confirm-choice 420ms var(--spring);
+  }
+}
+@keyframes confirm-choice {
+  from { scale: .74; rotate: -14deg; }
+  63% { scale: 1.09; rotate: 3deg; }
+  to { scale: 1; rotate: 0deg; }
+}
+@keyframes viewer-arrive {
+  from { opacity: .35; translate: calc(var(--direction,0) * 38px) 0; scale: .965; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes shade-in { from { opacity: 0; } }
+@keyframes tile-arrive {
+  from { opacity: .48; translate: 0 12px; }
+  to { opacity: 1; translate: 0 0; }
+}
+
+@media(max-width:480px) {
+
+
+  .ted-nav-header .ted-nav-links[data-live] a { -webkit-touch-callout: none; }
+}
+
+@media(max-width: 699px) {
+  .ted-nav-header::after {
+    content: ""; position: fixed; pointer-events: none; z-index: -1;
+    inset: auto 0 0; height: var(--site-bottom-nav-space);
+    background: linear-gradient(transparent, #08080824 55%, #08080899);
+  }
+  html { scroll-padding-bottom: var(--site-bottom-nav-space); }
+}
+
+
+
+main .ticket-inclusions .ticket-eyebrow { color:#ff526b; font-size:11px; }
+@media (max-width: 370px) {
+  main .north-hero .north-actions a { padding-inline: 8px; font-size: .7rem; }
+  main .north-hero .north-actions { column-gap: 5px; }
+}

@@ -1,0 +1,58 @@
+.faq-card {
+  --motion: cubic-bezier(.2, 0, 0, 1);
+  background: #1b1a1b;
+  border-radius: 18px;
+  transition: border-radius 360ms var(--motion), background-color 180ms;
+}
+.faq-card[data-open="true"] {
+  background: #302124;
+  border-radius: 28px;
+}
+.faq-card:has(button:active) {
+  border-radius: 12px;
+  transition-duration: 110ms;
+}
+.faq-card button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 20px 22px;
+  text-align: left;
+  font-size: 1.1rem;
+  font-weight: 500;
+  border-radius: inherit;
+  cursor: pointer;
+}
+.faq-card h2 { border-radius: inherit; }
+.faq-card button:focus-visible { outline: 2px solid #ff8983; outline-offset: 3px; }
+.faq-card svg {
+  color: #ff7770;
+  flex-shrink: 0;
+  transition: transform 360ms var(--motion);
+}
+.faq-card[data-open="true"] svg { transform: rotate(180deg); }
+.faq-answer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition: grid-template-rows 400ms var(--motion), opacity 160ms, visibility 400ms;
+}
+.faq-answer > div { overflow: hidden; }
+.faq-answer p { padding: 0 22px 22px; color: #eadfe0; line-height: 1.65; }
+.faq-card[data-open="true"] .faq-answer {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s, 70ms, 0s;
+}
+@media (hover: hover) {
+  .faq-card[data-open="false"]:hover { background: #272627; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .faq-card, .faq-card:has(button:active), .faq-card svg, .faq-card .faq-answer {
+    transition: none;
+  }
+}

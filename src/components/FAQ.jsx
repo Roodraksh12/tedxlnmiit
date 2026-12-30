@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react"; // icons
+import { ChevronDown } from "lucide-react";
+import "./FAQ.css";
 
 const faqs = [
   {
@@ -49,26 +50,21 @@ export default function FAQPage() {
       {/* FAQ List */}
       <div className="w-full max-w-2xl space-y-4">
         {faqs.map((faq, index) => (
-          <div
-            key={index}
-            className="bg-neutral-900 rounded-xl shadow-md p-4 cursor-pointer transition hover:bg-neutral-800 hover:scale-[1.02]"
-            onClick={() => toggleFAQ(index)}
-          >
-            <div className="flex justify-between items-center">
-              <h2 className="text-lg font-medium group">
-                <span className="bg-[#b3acac] bg-clip-text text-transparent ">
-                  {faq.question}
-                </span>
-              </h2>
-              {openIndex === index ? (
-                <ChevronUp className="text-tedx" />
-              ) : (
-                <ChevronDown className="text-tedx" />
-              )}
+          <div key={index} className="faq-card" data-open={openIndex === index}>
+            <h2>
+              <button
+                type="button"
+                aria-expanded={openIndex === index}
+                aria-controls={`faq-answer-${index}`}
+                onClick={() => toggleFAQ(index)}
+              >
+                {faq.question}
+                <ChevronDown aria-hidden="true" />
+              </button>
+            </h2>
+            <div id={`faq-answer-${index}`} className="faq-answer" aria-hidden={openIndex !== index}>
+              <div><p>{faq.answer}</p></div>
             </div>
-            {openIndex === index && (
-              <p className="mt-3 text-gray-300 animate-fadeIn">{faq.answer}</p>
-            )}
           </div>
         ))}
       </div>

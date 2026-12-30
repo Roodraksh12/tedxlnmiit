@@ -224,7 +224,7 @@ function initTicketInvite() {
     const url = new URL(anchor.href, location.href);
     if (url.origin !== location.origin || !((url.pathname === '/' && url.hash === '#ticket-prices') || url.pathname === '/tickets')) return;
     event.preventDefault();
-    if (location.hash !== '#ticket-prices') history.pushState(null, '', '/#ticket-prices');
+    if (location.hash !== '#ticket-prices') history.pushState(history.state, '', '/#ticket-prices');
     void navigateToTicket();
   }, { capture: true, signal: events.signal });
 
@@ -263,4 +263,4 @@ function initTicketInvite() {
   document.addEventListener('astro:before-swap', cleanup, { once: true });
   if (import.meta.hot) import.meta.hot.dispose(cleanup);
 }
-initTicketInvite();
+document.addEventListener('astro:page-load', initTicketInvite);

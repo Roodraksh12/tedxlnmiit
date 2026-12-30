@@ -1,4 +1,4 @@
-export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading: HTMLElement, compass: HTMLElement) {
+export function createNorthPetals(lockup: HTMLElement, stage: HTMLElement, heading: HTMLElement, compass: HTMLElement) {
   const canvas = stage.querySelector<HTMLCanvasElement>("[data-north-petals]");
   const ctx = canvas?.getContext("2d");
   if (!canvas || !ctx) return;
@@ -23,8 +23,7 @@ export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading
   let seed = 2143;
   const random = () => ((seed = (Math.imul(1664525, seed) + 1013904223) >>> 0) / 4294967296);
 
-  function lines() {
-    const bounds = canvas.getBoundingClientRect();
+  function lines(bounds: DOMRect) {
     const rect = logo?.getBoundingClientRect();
     const bands = rect ? logoBands.map(([start, end]) => ({
       x: rect.left - bounds.left, y: rect.top - bounds.top + rect.height * start,
@@ -131,6 +130,11 @@ export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading
     ink!.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
+  const shape = new Path2D();
+  shape.moveTo(-1, 0);
+  shape.quadraticCurveTo(-.12, -.78, 1, -.22);
+  shape.quadraticCurveTo(.40, .84, -1, 0);
+
   function paint(progress: number) {
     if (painted) ctx.clearRect(0, 0, width, height);
     painted = false;
@@ -138,16 +142,19 @@ export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading
     const returnEnd = compact ? .95 : .97;
     const amount = ease(progress, .10, compact ? .39 : .42) * (1 - ease(progress, returnStart, returnEnd));
     if (amount === 0 || width === 0 || height === 0) {
-      hero.style.removeProperty("--north-title-opacity");
+      lockup.style.removeProperty("--north-title-opacity");
       return;
     }
 
-    const geometry = lines();
+    // Read all transformed boxes together, before writing title opacity.
+    const bounds = canvas.getBoundingClientRect();
+    const geometry = lines(bounds);
+    const art = compass.getBoundingClientRect();
     if (!petals.length) petals = makePetals(geometry);
     if (!petals.length) return;
     painted = true;
     const blend = ease(amount, .005, .17);
-    hero.style.setProperty("--north-title-opacity", String(1 - blend));
+    lockup.style.setProperty("--north-title-opacity", String(1 - blend));
     if (amount < .999) {
       drawText(geometry, 1 - ease(progress, .26, .43));
       ink!.globalCompositeOperation = "destination-out";
@@ -163,12 +170,15 @@ export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading
       });
       ink!.globalCompositeOperation = "source-over";
       ctx.globalAlpha = blend;
-      ctx.drawImage(offscreen, 0, 0, width, height);
+      // Only upload the logo and caption rectangle, not the full screen.
+      const x = Math.floor(Math.min(...geometry.map(l => l.x)) - 6);
+      const y = Math.floor(Math.min(...geometry.map(l => l.y)) - 6);
+      const w = Math.ceil(Math.max(...geometry.map(l => l.x + l.width)) - x + 6);
+      const h = Math.ceil(Math.max(...geometry.map(l => l.y + l.height)) - y + 6);
+      ctx.drawImage(offscreen, x*dpr, y*dpr, w*dpr, h*dpr, x, y, w, h);
       ctx.globalAlpha = 1;
     }
 
-    const bounds = canvas.getBoundingClientRect();
-    const art = compass.getBoundingClientRect();
     const hubX = art.left - bounds.left + art.width * .54;
     const hubY = art.top - bounds.top + art.height * .45;
     const spread = Math.min(compact ? 72 : 170, width * .21);
@@ -192,19 +202,16 @@ export function createNorthPetals(hero: HTMLElement, stage: HTMLElement, heading
       const y = fromY + (orbitY - fromY) * flight * (1 - home) + petal.vy * kick;
       const flutter = Math.cos(petal.angle + progress * petal.wave * 28);
       const size = petal.size * (compact ? .78 : .91) * (1 - .35 * collect * (1 - home));
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(petal.angle + progress * petal.spin * 3.5);
-      ctx.scale(Math.max(.18, Math.abs(flutter)), 1);
+      const rotation = petal.angle + progress * petal.spin * 3.5;
+      const c = Math.cos(rotation) * size * dpr, s = Math.sin(rotation) * size * dpr;
+      const squash = Math.max(.18, Math.abs(flutter));
+      ctx.setTransform(c * squash, s * squash, -s, c, x * dpr, y * dpr);
       ctx.globalAlpha = ease(progress, petal.birth, petal.birth + .045) * (1 - home);
       ctx.fillStyle = petal.color;
-      ctx.beginPath();
-      ctx.moveTo(-size, 0);
-      ctx.quadraticCurveTo(-size * .12, -size * .78, size, -size * .22);
-      ctx.quadraticCurveTo(size * .40, size * .84, -size, 0);
-      ctx.fill();
-      ctx.restore();
+      ctx.fill(shape);
     }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.globalAlpha = 1;
   }
 
   return { paint, resize };

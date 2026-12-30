@@ -15,6 +15,19 @@ export default function LandingPage() {
     <>
       <section className="north-hero" data-north-hero aria-labelledby="north-title">
         <div className="north-layout">
+          <svg className="north-sky" viewBox="-200 -200 400 400" aria-hidden="true">
+            <g fill="none" strokeWidth=".75">
+              <circle r="172" stroke="#ffbcc533" strokeDasharray="1 5"/>
+              <path d="M-167 0a167 167 0 0 1 334 0" stroke="#ff586944"/>
+              <ellipse rx="206" ry="132" transform="rotate(-32)" stroke="#ff455863"/>
+              <ellipse rx="217" ry="140" transform="rotate(-32)" stroke="#ffffff1c"/>
+              <path d="M0 -195V-144M-184 0h24M160 0h24M0 158v26" stroke="#ff2449"/>
+            </g>
+            <path fill="#ff1239" d="M0 -199L4 -173L18 -167L4 -163L0 -144L-4 -163L-18 -167L-4 -173Z"/>
+            <circle cy="-167" r="3" fill="white"/>
+            <circle cx="175" cy="-109" r="3" fill="#ff143e"/>
+            <circle cx="-175" cy="109" r="2.5" fill="white"/>
+          </svg>
           <div className="north-copy">
             <div className="north-lockup">
               <h1 id="north-title">

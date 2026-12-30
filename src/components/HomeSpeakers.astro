@@ -23,122 +23,130 @@ import { ArrowUpRight } from "lucide-react";
 </section>
 
 <script>
-  const stage = document.querySelector<HTMLElement>('.home-speakers .stage')!;
-  const button = stage.querySelector('button')!;
-  const announcement = stage.querySelector('p')!;
-  const canvas = stage.querySelector('canvas')!;
-  const grip = button;
-  let dragged = false;
-  let drag: { id: number; start: number; initial: number; direction: number } | undefined;
-  const ctx = canvas.getContext('2d');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const fabric = document.createElement('canvas');
-  const texture = fabric.getContext('2d');
-  let target = 0, frame = 0, last = 0;
-  const folds = Array.from({ length: 64 }, () => ({ position: 0, velocity: 0 }));
+  document.addEventListener('astro:page-load', () => {
+    if (!document.querySelector('.home-speakers .stage')) return;
+    const stage = document.querySelector<HTMLElement>('.home-speakers .stage')!;
+    const button = stage.querySelector('button')!;
+    const announcement = stage.querySelector('p')!;
+    const canvas = stage.querySelector('canvas')!;
+    const grip = button;
+    let dragged = false;
+    let drag: { id: number; start: number; initial: number; direction: number } | undefined;
+    const ctx = canvas.getContext('2d');
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const fabric = document.createElement('canvas');
+    const texture = fabric.getContext('2d');
+    let target = 0, frame = 0, last = 0;
+    const folds = Array.from({ length: 64 }, () => ({ position: 0, velocity: 0 }));
 
-  function draw() {
-    if (!ctx || !texture) return;
-    const { width, height } = canvas;
-    const progress = Math.max(0, Math.min(1, folds[24].position));
-    stage.style.setProperty('--opening', String(progress));
+    function draw() {
+      if (!ctx || !texture) return;
+      const { width, height } = canvas;
+      const progress = Math.max(0, Math.min(1, folds[24].position));
+      stage.style.setProperty('--opening', String(progress));
 
-    ctx.clearRect(0, 0, width, height);
-    for (let side = 0; side < 2; side++) {
-      ctx.save();
-      if (side) { ctx.translate(width, 0); ctx.scale(-1, 1); }
-      folds.forEach(({ position }, index) => {
-        const y = Math.floor(index * height / folds.length);
-        const end = Math.floor((index + 1) * height / folds.length);
-        const edge = width * (.504 - .44 * Math.min(1.1, position));
-        ctx.drawImage(fabric, 0, y, fabric.width, end - y, 0, y, edge, end - y);
-      });
-      ctx.restore();
-    }
-  }
-
-  function resize() {
-    if (!texture) return;
-    const ratio = Math.min(devicePixelRatio, 1.5);
-    canvas.width = Math.round(stage.clientWidth * ratio);
-    canvas.height = fabric.height = Math.round(stage.clientHeight * ratio);
-    fabric.width = Math.ceil(canvas.width / 2);
-    const pleats = texture.createLinearGradient(0, 0, fabric.width, 0);
-    for (let i = 0; i < 9; i++) {
-      for (const [offset, color] of [[0,'#250009'],[.22,'#710013'],[.48,'#cf0024'],[.58,'#eb173a'],[.74,'#920018'],[.96,'#310008']] as const) {
-        pleats.addColorStop((i + offset) / 9, color);
+      ctx.clearRect(0, 0, width, height);
+      for (let side = 0; side < 2; side++) {
+        ctx.save();
+        if (side) { ctx.translate(width, 0); ctx.scale(-1, 1); }
+        folds.forEach(({ position }, index) => {
+          const y = Math.floor(index * height / folds.length);
+          const end = Math.floor((index + 1) * height / folds.length);
+          const edge = width * (.504 - .44 * Math.min(1.1, position));
+          ctx.drawImage(fabric, 0, y, fabric.width, end - y, 0, y, edge, end - y);
+        });
+        ctx.restore();
       }
     }
-    texture.fillStyle = pleats;
-    texture.fillRect(0, 0, fabric.width, fabric.height);
-    const shade = texture.createLinearGradient(0, 0, 0, fabric.height);
-    shade.addColorStop(0, '#100006cc');
-    shade.addColorStop(.35, '#10000600');
-    shade.addColorStop(1, '#100006aa');
-    texture.fillStyle = shade;
-    texture.fillRect(0, 0, fabric.width, fabric.height);
-    draw();
-  }
 
-  function animate(now: number) {
-    const dt = Math.min(.032, (now - last) / 1000);
-    last = now;
-    let moving = false;
-    folds.forEach((fold, index) => {
-      const depth = index / folds.length;
-      const speed = 15 - 6 * depth;
-      const pull = index ? folds[index - 1].position : target;
-      fold.velocity += ((target * .75 + pull * .25 - fold.position) * speed ** 2 - fold.velocity * speed * 1.25) * dt;
-      fold.position += fold.velocity * dt;
-      if (Math.abs(fold.position - target) > .001 || Math.abs(fold.velocity) > .01) moving = true;
-    });
-    if (!moving) folds.forEach(fold => { fold.position = target; fold.velocity = 0; });
-    draw();
-    frame = moving ? requestAnimationFrame(animate) : 0;
-  }
-
-  function update() {
-    if (motion.matches || !ctx || !texture) {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      folds.forEach(fold => { fold.position = target; fold.velocity = 0; });
+    function resize() {
+      if (!texture) return;
+      const ratio = Math.min(devicePixelRatio, 1.5);
+      canvas.width = Math.round(stage.clientWidth * ratio);
+      canvas.height = fabric.height = Math.round(stage.clientHeight * ratio);
+      fabric.width = Math.ceil(canvas.width / 2);
+      const pleats = texture.createLinearGradient(0, 0, fabric.width, 0);
+      for (let i = 0; i < 9; i++) {
+        for (const [offset, color] of [[0,'#250009'],[.22,'#710013'],[.48,'#cf0024'],[.58,'#eb173a'],[.74,'#920018'],[.96,'#310008']] as const) {
+          pleats.addColorStop((i + offset) / 9, color);
+        }
+      }
+      texture.fillStyle = pleats;
+      texture.fillRect(0, 0, fabric.width, fabric.height);
+      const shade = texture.createLinearGradient(0, 0, 0, fabric.height);
+      shade.addColorStop(0, '#100006cc');
+      shade.addColorStop(.35, '#10000600');
+      shade.addColorStop(1, '#100006aa');
+      texture.fillStyle = shade;
+      texture.fillRect(0, 0, fabric.width, fabric.height);
       draw();
-    } else if (!frame) {
-      last = performance.now();
-      frame = requestAnimationFrame(animate);
     }
-  }
-  new ResizeObserver(resize).observe(stage);
-  motion.addEventListener('change', update);
-  function settle(open: boolean) {
-    target = Number(open);
-    button.setAttribute('aria-expanded', String(open));
-    announcement.setAttribute('aria-hidden', String(!open));
-    update();
-  }
-  button.addEventListener('click', event => {
-    if (!dragged || event.detail === 0) settle(button.getAttribute('aria-expanded') !== 'true');
-  });
-  grip.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0 || drag) return;
-    dragged = false;
-    const bounds = stage.getBoundingClientRect();
-    drag = { id: event.pointerId, start: event.clientX, initial: folds[24].position,
-      direction: event.clientX < bounds.left + bounds.width / 2 ? -1 : 1 };
-    grip.setPointerCapture(event.pointerId);
-  });
-  grip.addEventListener('pointermove', event => {
-    if (!drag || event.pointerId !== drag.id) return;
-    const distance = (event.clientX - drag.start) * drag.direction;
-    if (!dragged && Math.abs(distance) < 8) return;
-    dragged = true;
-    target = Math.min(1, Math.max(0, drag.initial + distance / (stage.clientWidth * .44)));
-    update();
-  });
-  grip.addEventListener('lostpointercapture', event => {
-    if (!drag || event.pointerId !== drag.id) return;
-    drag = undefined;
-    if (dragged) settle(target >= .5);
+
+    function animate(now: number) {
+      const dt = Math.min(.032, (now - last) / 1000);
+      last = now;
+      let moving = false;
+      folds.forEach((fold, index) => {
+        const depth = index / folds.length;
+        const speed = 15 - 6 * depth;
+        const pull = index ? folds[index - 1].position : target;
+        fold.velocity += ((target * .75 + pull * .25 - fold.position) * speed ** 2 - fold.velocity * speed * 1.25) * dt;
+        fold.position += fold.velocity * dt;
+        if (Math.abs(fold.position - target) > .001 || Math.abs(fold.velocity) > .01) moving = true;
+      });
+      if (!moving) folds.forEach(fold => { fold.position = target; fold.velocity = 0; });
+      draw();
+      frame = moving ? requestAnimationFrame(animate) : 0;
+    }
+
+    function update() {
+      if (motion.matches || !ctx || !texture) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        folds.forEach(fold => { fold.position = target; fold.velocity = 0; });
+        draw();
+      } else if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(animate);
+      }
+    }
+    const observer = new ResizeObserver(resize);
+    observer.observe(stage);
+    document.addEventListener('astro:before-swap', () => {
+      observer.disconnect();
+      motion.removeEventListener('change', update);
+    }, { once: true });
+    motion.addEventListener('change', update);
+    function settle(open: boolean) {
+      target = Number(open);
+      button.setAttribute('aria-expanded', String(open));
+      announcement.setAttribute('aria-hidden', String(!open));
+      update();
+    }
+    button.addEventListener('click', event => {
+      if (!dragged || event.detail === 0) settle(button.getAttribute('aria-expanded') !== 'true');
+    });
+    grip.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0 || drag) return;
+      dragged = false;
+      const bounds = stage.getBoundingClientRect();
+      drag = { id: event.pointerId, start: event.clientX, initial: folds[24].position,
+        direction: event.clientX < bounds.left + bounds.width / 2 ? -1 : 1 };
+      grip.setPointerCapture(event.pointerId);
+    });
+    grip.addEventListener('pointermove', event => {
+      if (!drag || event.pointerId !== drag.id) return;
+      const distance = (event.clientX - drag.start) * drag.direction;
+      if (!dragged && Math.abs(distance) < 8) return;
+      dragged = true;
+      target = Math.min(1, Math.max(0, drag.initial + distance / (stage.clientWidth * .44)));
+      update();
+    });
+    grip.addEventListener('lostpointercapture', event => {
+      if (!drag || event.pointerId !== drag.id) return;
+      drag = undefined;
+      if (dragged) settle(target >= .5);
+    });
   });
 </script>
 

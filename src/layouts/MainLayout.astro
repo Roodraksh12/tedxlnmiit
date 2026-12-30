@@ -1,86 +1,38 @@
 ---
+import { ClientRouter } from "astro:transitions";
 import MainHead from "./MainHead.astro";
 import NorthLoader from "../components/NorthLoader.astro";
 import Footer from "../components/Footer.jsx";
 import "../styles/global.css";
+import expressive from "../styles/expressive.css?inline";
 import NavWrapper from "../components/NavWrapper.jsx";
 import StarConstellation from "../components/StarConstellation.jsx";
 const { title = "Default Title", description = "Default Description", showFooter = true } = Astro.props;
 ---
 <!doctype html>
-<html lang="en">
+<html lang="en" transition:animate="none">
   <head>
+    <ClientRouter fallback="swap" />
     <MainHead title={title} description={description} canonical={Astro.url.href} />
     <script is:inline>
       (() => {
         const preference = matchMedia('(prefers-reduced-motion: reduce)');
-        const mobileDock = matchMedia('(max-width: 1199px) and (prefers-reduced-motion: no-preference)');
         const root = document.documentElement;
         const connection = navigator.connection;
         const compactTouch = matchMedia('(max-width: 700px) and (pointer: coarse)');
+        let lastMode;
         const update = () => {
           const light = compactTouch.matches || connection?.saveData || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 4);
           root.dataset.motion = preference.matches ? 'reduced' : light ? 'light' : 'full';
+          if (lastMode === root.dataset.motion) return;
+          lastMode = root.dataset.motion;
           window.dispatchEvent(new Event('motion:change'));
         };
         update();
         preference.addEventListener('change', update);
         compactTouch.addEventListener('change', update);
         connection?.addEventListener('change', update);
-        const normalize = path => path.replace(/\/$/, '');
-        let outgoingTab;
-        let activeTransition;
-        const readArrival = () => {
-          try {
-            const entry = JSON.parse(sessionStorage.getItem('tedx-glass-arrival'));
-            if (entry && Date.now() - entry.at < 5000 && normalize(entry.to) === normalize(location.pathname)) return entry;
-          } catch {}
-        };
-        const incomingTab = root.dataset.motion === 'full' && readArrival()?.native;
-        if (incomingTab) {
-          root.dataset.dockNavigation = '';
-          // The browser can take the incoming snapshot as soon as the server-rendered dock is parsed.
-          const expectDock = document.createElement('link');
-          expectDock.rel = 'expect';
-          expectDock.href = '#ted-dock-ready';
-          expectDock.setAttribute('blocking', 'render');
-          document.head.append(expectDock);
-        }
-        const capturePill = (transition, pill) => {
-          if (!pill) { transition.skipTransition(); return; }
-          activeTransition = transition;
-          root.dataset.mobileTabTransition = '';
-          pill.dataset.dockSnapshot = '';
-          transition.finished.then(() => {
-            delete pill.dataset.dockSnapshot;
-            if (activeTransition === transition) {
-              delete root.dataset.mobileTabTransition;
-              activeTransition = undefined;
-            }
-          });
-        };
-        window.addEventListener('pageswap', event => {
-          const { viewTransition, activation } = event;
-          const tab = outgoingTab;
-          outgoingTab = undefined;
-          if (!viewTransition) return;
-          if (preference.matches || !tab || !activation?.entry ||
-              normalize(new URL(activation.entry.url).pathname) !== normalize(tab.to)) {
-            viewTransition.skipTransition();
-            return;
-          }
-          capturePill(viewTransition, tab.pill);
-        });
-        window.addEventListener('pagereveal', event => {
-          const { viewTransition } = event;
-          if (!viewTransition) return;
-          if (preference.matches || !incomingTab || !root.hasAttribute('data-dock-navigation')) {
-            viewTransition.skipTransition();
-            return;
-          }
-          capturePill(viewTransition, document.querySelector('.ted-nav-links [data-glass-highlight]'));
-        }, { once: true });
-        mobileDock.addEventListener('change', () => activeTransition?.skipTransition());
+        document.addEventListener('astro:after-swap', update);
         const navigationType = performance.getEntriesByType('navigation')[0]?.type;
         let firstVisit = false;
         try {
@@ -103,37 +55,6 @@ const { title = "Default Title", description = "Default Description", showFooter
           setTimeout(release, 380);
         }
 
-        document.addEventListener('click', event => {
-          const link = event.target.closest?.('.ted-nav-link');
-          const nav = link?.closest('nav');
-          const from = nav?.querySelector('[aria-current="page"]')?.getAttribute('href');
-          if (!from || !link || link.hasAttribute('aria-current') || event.defaultPrevented ||
-              event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
-              preference.matches) return;
-          const mobile = mobileDock.matches;
-          const drag = nav.hasAttribute('data-glass-drag-select');
-          if (drag) {
-            outgoingTab = undefined;
-            activeTransition?.skipTransition();
-            if (!mobile) return;
-          }
-          // Keep the live glass interaction on phones without compositing a
-          // second page snapshot over the fixed, blurred dock on lighter devices.
-          const native = mobile && !drag && root.dataset.motion === 'full';
-          if (native) {
-            activeTransition?.skipTransition();
-            outgoingTab = {
-              to: link.pathname,
-              pill: nav.querySelector('[data-glass-highlight]'),
-            };
-          }
-          try {
-            sessionStorage.setItem('tedx-glass-arrival', JSON.stringify({
-              from, to: link.pathname, at: Date.now(), native, drag,
-              offset: parseFloat(nav.style.getPropertyValue('--landing-x')),
-            }));
-          } catch {}
-        });
         if (location.hash === '#ticket-prices' && !preference.matches) document.documentElement.classList.add('ticket-entry');
       })();
     </script>
@@ -147,60 +68,50 @@ const { title = "Default Title", description = "Default Description", showFooter
   </head>
   <body class="text-white overflow-x-hidden min-h-screen relative isolate">
     <NorthLoader />
-    <div class="fixed inset-0 -z-10 pointer-events-none"><StarConstellation client:load /></div>
-    <NavWrapper pathname={Astro.url.pathname} client:load />
-    <script is:inline>
-      try {
-        const saved = sessionStorage.getItem('tedx-glass-arrival');
-        sessionStorage.removeItem('tedx-glass-arrival');
-        const entry = saved && JSON.parse(saved);
-        const normalize = path => path.replace(/\/$/, '');
-        if (entry && Date.now() - entry.at < 5000 && normalize(entry.to) === normalize(location.pathname) &&
-            !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          const origin = [...document.querySelectorAll('.ted-nav-link')].find(link => link.getAttribute('href') === entry.from);
-          // Resume a fast navigation at the outgoing pill's elapsed time.
-          const elapsed = Date.now() - entry.at;
-          if (!entry.native && Number.isFinite(entry.offset) && elapsed >= 0 &&
-              elapsed < (entry.drag ? 180 : 260) && matchMedia('(max-width: 1199px)').matches) {
-            const current = document.querySelector('.ted-nav-link[aria-current="page"]');
-            const nav = current?.closest('nav');
-            if (nav) {
-              nav.toggleAttribute('data-dock-drag', entry.drag);
-              nav.style.setProperty('--landing-x', entry.offset + 'px');
-              nav.style.setProperty('--landing-scale', entry.drag ? '1.12' : '1');
-              nav.style.setProperty('--landing-delay', -elapsed + 'ms');
-              current.setAttribute('data-landing', '');
-            }
-          }
-          if (origin && !entry.native && !matchMedia('(max-width: 1199px)').matches) {
-            const root = document.documentElement;
-            root.dataset.navArrival = 'pending';
-            origin.dataset.glassRouteOrigin = '';
-            const reveal = () => {
-              if (root.dataset.navArrival !== 'pending') return;
-              origin.removeAttribute('data-glass-route-origin');
-              root.dataset.navArrival = 'ready';
-            };
-            window.addEventListener('tedx:glass-arrival', reveal, { once: true });
-            setTimeout(reveal, 650);
-          }
-        }
-      } catch {}
-    </script>
-    <span id="ted-dock-ready" hidden></span>
+    <div class="fixed inset-0 -z-10 pointer-events-none"><StarConstellation transition:persist="stars" client:load /></div>
+    <NavWrapper transition:persist="dock" pathname={Astro.url.pathname} client:load />
     <script>
-      import { mountGlassLens } from "../components/liquid-glass/glass-lens-motion";
-      import { mountMobileDock } from "../scripts/mobile-dock";
-      const canvas = document.querySelector<HTMLCanvasElement>(".ted-nav-lens");
-      const nav = canvas?.closest<HTMLElement>(".ted-nav-links");
-      const disposeDock = nav && mountMobileDock(nav);
-      const dispose = mountGlassLens(canvas, { clearMotion: true });
-      nav?.toggleAttribute('data-lens-ready', Boolean(dispose));
-      if (!dispose) window.dispatchEvent(new Event("tedx:glass-arrival"));
-      if (dispose && import.meta.hot) import.meta.hot.dispose(dispose);
-      if (disposeDock && import.meta.hot) import.meta.hot.dispose(disposeDock);
+      import { swapFunctions } from 'astro:transitions/client';
+      import '../scripts/press-motion';
+      import '../scripts/tab-cache';
+      import { activePath, navigation } from '../data/navigation';
+      const tabIndex = (url: URL) => navigation.findIndex(tab => tab.href === activePath(url.pathname));
+      const positions = new Map<string, number>();
+      const key = (url: URL) => url.pathname.replace(/\/$/, '') + url.search;
+      let restore: number | undefined;
+      document.addEventListener('astro:before-swap', event => {
+        // Preserve the live glass dock, canvas and shared styles in place. Astro
+        // still manages scripts, metadata, history and routing for each page.
+        const current = document.getElementById('route-content');
+        const incoming = event.newDocument.getElementById('route-content');
+        if (current && incoming) {
+          event.swap = () => {
+            swapFunctions.deselectScripts(event.newDocument);
+            swapFunctions.swapRootAttributes(event.newDocument);
+            swapFunctions.swapHeadElements(event.newDocument);
+            swapFunctions.swapBodyElement(incoming, current);
+          };
+        }
+        const from = tabIndex(event.from);
+        const to = tabIndex(event.to);
+        const page = event.newDocument.querySelector<HTMLElement>('#page-transition');
+        if (page && from >= 0 && to >= 0 && from !== to && !event.to.hash) {
+          page.dataset.slide = to > from ? 'forward' : 'back';
+        }
+        positions.set(key(event.from), window.scrollY);
+        restore = event.navigationType === 'push' && !event.to.hash && key(event.to) !== key(event.from)
+          ? positions.get(key(event.to)) : undefined;
+      });
+      document.addEventListener('astro:after-swap', () => {
+        if (restore !== undefined) window.scrollTo({ top: restore, behavior: 'instant' });
+        if (location.hash === '#ticket-prices' && document.documentElement.dataset.motion !== 'reduced')
+          document.documentElement.classList.add('ticket-entry');
+      });
     </script>
-    <div id="page-transition" class="site-page min-h-screen"><main><slot /></main></div>
-    {showFooter && <Footer />}
+    <div id="route-content" style="display: contents">
+      <div id="page-transition" class="site-page min-h-screen"><main><slot /></main></div>
+      {showFooter && <Footer />}
+    </div>
+    <style is:inline set:html={expressive}></style>
   </body>
 </html>
