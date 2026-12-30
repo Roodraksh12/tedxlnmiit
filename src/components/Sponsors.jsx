@@ -108,6 +108,8 @@ export default function Sponsors() {
 
 function CurrentPartner({ domain, name, logo }) {
   const [flipped, setFlipped] = useState(false);
+  const hasFlipped = useRef(false);
+  if (flipped) hasFlipped.current = true;
   const hoverTimer = useRef(null);
   const suppressHover = useRef(false);
 
@@ -135,6 +137,7 @@ function CurrentPartner({ domain, name, logo }) {
       type="button"
       className={`current-partner-card${flipped ? " is-flipped" : ""}`}
       aria-label={`${name}. ${domain}`}
+      data-returning={!flipped && hasFlipped.current ? "" : undefined}
       aria-pressed={flipped}
       onPointerEnter={handlePointerEnter}
       onPointerLeave={handlePointerLeave}
