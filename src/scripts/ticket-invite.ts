@@ -266,7 +266,7 @@ function initTicketInvite() {
     if (pendingAnchor) jumpToTicket();
   });
   configure();
-  if (location.hash === '#ticket-prices') void navigateToTicket(); else schedule();
+  if (!document.documentElement.dataset.restoreScroll && location.hash === '#ticket-prices') void navigateToTicket(); else schedule();
   const cleanup = () => { cancelNavigation(); cancelAnimationFrame(frame); sizes.disconnect(); visibility.disconnect(); events.abort(); };
   document.addEventListener('astro:before-swap', cleanup, { once: true });
   if (import.meta.hot) import.meta.hot.dispose(cleanup);

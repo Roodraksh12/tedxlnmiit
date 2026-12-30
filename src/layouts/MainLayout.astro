@@ -47,6 +47,28 @@ const { title = "Default Title", description = "Default Description", showFooter
         connection?.addEventListener('change', update);
         document.addEventListener('astro:after-swap', update);
         const navigationType = performance.getEntriesByType('navigation')[0]?.type;
+        const positionKey = 'tedx-scroll:' + location.href;
+        let restoredTop;
+        try {
+          if (navigationType === 'reload') {
+            const saved = sessionStorage.getItem(positionKey);
+            if (saved !== null) restoredTop = Number(saved);
+          }
+          window.addEventListener('pagehide', () => {
+            sessionStorage.setItem('tedx-scroll:' + location.href, String(window.scrollY));
+          });
+        } catch {}
+        if (Number.isFinite(restoredTop)) {
+          root.dataset.restoreScroll = 'true';
+          const restore = () => window.scrollTo({ top: restoredTop, behavior: 'instant' });
+          document.addEventListener('DOMContentLoaded', restore, { once: true });
+          window.addEventListener('pageshow', () => {
+            requestAnimationFrame(() => {
+              restore();
+              delete root.dataset.restoreScroll;
+            });
+          }, { once: true });
+        }
         let firstVisit = false;
         try {
           firstVisit = !sessionStorage.getItem('tedx-visited');
@@ -68,7 +90,7 @@ const { title = "Default Title", description = "Default Description", showFooter
           setTimeout(release, 380);
         }
 
-        if (location.hash === '#ticket-prices' && !preference.matches) document.documentElement.classList.add('ticket-entry');
+        if (!root.dataset.restoreScroll && location.hash === '#ticket-prices' && !preference.matches) document.documentElement.classList.add('ticket-entry');
       })();
     </script>
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-VMRFWPCG0X"></script>
