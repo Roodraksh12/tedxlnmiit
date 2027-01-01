@@ -7,21 +7,10 @@ export async function getStaticPaths() {
 
 const updates = {
   "tickets-live": {
-    title: "TEDx LNMIIT 2026 Tickets Now Live – ₹499 Only",
-    description: "Registrations for TEDx LNMIIT 2026 are officially open. Ticket price is ₹499.",
-    date: "2026-01-06",
-    content: `
-      Registrations for TEDx LNMIIT 2026 are now officially open.
-
-      Students and professionals can book their seats for just ₹499 and experience a day of
-      powerful talks, innovative ideas and inspiring stories at LNMIIT Jaipur.
-
-      This year’s edition will feature speakers from diverse fields including entrepreneurship,
-      mental health, technology, leadership and the creative arts.
-
-      Seats are limited and will be filled on a first-come basis. We encourage all interested
-      participants to register early to secure their place at the event.
-    `
+    title: "TEDxLNMIIT 2027 Tickets Are Open for LNMIIT Students",
+    description: "Get your TEDxLNMIIT 2027 student ticket for ₹499 early bird (₹599 regular). General Audience booking is coming soon.",
+    date: null,
+    content: "LNMIIT student registration is open for TEDxLNMIIT 2027: Inventing North, on 10 January 2027 at LNMIIT, Jaipur.\n\nStudent tickets are ₹499 at the early bird rate. The regular student price is ₹599. General Audience booking is coming soon.\n\nTo book, choose LNMIIT students, fill in your details, and use Pay Now. After paying, submit your payment reference and screenshot for verification."
   },
   "speakers-revealed": {
   title: "TEDx LNMIIT 2026 Teaser Speaker Line-up Revealed",
@@ -79,8 +68,9 @@ const post = updates[slug];
 <section class="max-w-4xl mx-auto px-6 pt-24">
   <article>
     <h1 class="text-4xl font-semibold mb-4">{post.title}</h1>
-    <time class="text-sm text-gray-500">{post.date}</time>
+    {post.date && <time class="text-sm text-gray-500">{post.date}</time>}
     <p class="mt-6 whitespace-pre-line">{post.content}</p>
+    {slug === "tickets-live" && <a class="mt-6 inline-flex rounded-full bg-tedx px-6 py-3 font-semibold text-white" href="/#ticket-prices">Book a student ticket</a>}
   </article>
 </section>
 
