@@ -504,6 +504,7 @@ body:has(.photo-viewer[open]) { overflow: hidden; }
 @media (max-width:720px), (max-height:650px) {
   .team-roster .team-roster-list .team-roster-row { padding-inline: 7px; min-height: 48px; }
 }
+.about-stories :is(h1,h2,h3) .text-tedx { color: var(--color-tedx); }
 .about-stories { max-width: 1000px; margin: 36px auto; padding-inline: 16px; }
 .about-stories nav { display: flex; justify-content: center; gap: 4px; margin-bottom: 24px; }
 .about-stories nav a, .north-theme-copy a, .speaker-program .speaker-links a {
