@@ -9,6 +9,17 @@
 @media(max-width:700px){.admission-ticket{grid-template-columns:1fr;min-height:0;mask:radial-gradient(circle 9px at 0 57%,transparent 98%,#000) left,radial-gradient(circle 9px at 100% 57%,transparent 98%,#000) right;mask-size:51% 100%;mask-repeat:no-repeat}.admission-main{padding:24px 24px 18px;min-height:250px}.admission-topline{font-size:8px;letter-spacing:.03em}.admission-main h3{font-size:clamp(32px,8.7vw,58px);margin:28px 0 24px}.admission-meta{gap:28px}.admission-meta p{font-size:12px}.admission-serial{display:none}.admission-stub{border-left:0;border-top:1px dashed #10060880;display:grid;grid-template-columns:105px minmax(0,1fr);gap:18px;padding:20px 24px 24px;min-height:180px}.admission-price>span{font-size:8px;letter-spacing:.06em}.admission-actions p{margin:0 0 8px;font-size:9px}.admission-actions button{font-size:10px;padding:10px;line-height:1.3}}
 @media(prefers-reduced-motion:reduce){.admission-actions button{transition:none}}
 
+.admission-offer {
+  width:fit-content;
+  margin:10px 0 7px;
+  padding:5px 9px;
+  background:var(--ticket-ink);
+  color:var(--ticket-paper);
+  border-radius:3px;
+  font:700 10px/1.2 ui-monospace,monospace;
+  letter-spacing:.12em;
+  transform:rotate(-3deg);
+}
 .admission-price-values {
   position:relative;
   padding-top:26px;
@@ -48,11 +59,11 @@
 }
 @media(prefers-reduced-motion:no-preference) {
   .offer-ready:not(.is-offer-visible) .admission-old-price { transform:translateY(24px); }
-  .offer-ready:not(.is-offer-visible) :is(.price-stamp,.admission-new-price),
+  .offer-ready:not(.is-offer-visible) :is(.admission-offer,.admission-new-price),
   .offer-ready:not(.is-offer-visible) .admission-old-price::after { opacity:0; }
   .is-offer-visible .admission-old-price { animation:price-lift .46s .46s cubic-bezier(.22,.85,.2,1) backwards; }
   .is-offer-visible .admission-old-price::after { animation:price-strike .24s .18s ease-out backwards; }
-  .is-offer-visible .price-stamp { animation:offer-stamp .48s .63s ease-out backwards; }
+  .is-offer-visible .admission-offer { animation:offer-stamp .48s .63s ease-out backwards; }
   .is-offer-visible .admission-new-price span { animation:price-rise .52s .71s cubic-bezier(.2,.8,.25,1) backwards; }
   .is-offer-visible .admission-new-price span:nth-child(2) { animation-delay:.76s; }
   .is-offer-visible .admission-new-price span:nth-child(3) { animation-delay:.82s; }
@@ -96,37 +107,3 @@
     transform: none;
   }
 }
-.price-stamp {
-  display: block;
-  width: 100%;
-  padding: 14px 0;
-  transform: rotate(-8deg);
-  background: repeating-linear-gradient(125deg,#151015 0 6px,#ffe36c 6px 12px) top / 100% 7px no-repeat, repeating-linear-gradient(125deg,#151015 0 6px,#ffe36c 6px 12px) bottom / 100% 7px no-repeat, #ffe36c;
-  color: #151015;
-  border: 2px solid #151015;
-  margin: auto;
-  letter-spacing: .04em;
-  box-shadow: 3px 4px #151015;
-  font: 900 clamp(10px, 1.6vw, 20px)/1.5 monospace;
-  text-align: center;
-}
-@media(max-width:700px){.price-stamp{font-size:11px}}
-
-.price-stamp svg {
-  display: block;
-  margin: 0 auto 5px;
-  padding: 6px;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #151015;
-  color: #ffe36c;
-}
-.admission-price > .price-hint {
-  display: block;
-  text-align: center;
-  font: 900 clamp(22px, 3vw, 36px)/1.2 monospace;
-  letter-spacing: 0;
-  margin-bottom: 6px;
-}
-.price-hint b { filter: blur(3px); }

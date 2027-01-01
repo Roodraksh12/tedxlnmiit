@@ -10,13 +10,12 @@ export default async function registrations(req, res) {
   if (!req.headers['content-type']?.startsWith('application/json')) return res.status(415).end();
 
   const data = req.body;
-  const student = data?.audience === 'lnmiit';
+  if (data?.audience !== 'lnmiit') return res.status(403).end();
   const fields = ['name', 'email', 'phone', 'paymentReference'];
-  if (student) fields.push('attendeeType', 'instituteId');
-  if ((!student && data?.audience !== 'general') ||
-      fields.some(key => typeof data[key] !== 'string' || !data[key].trim() || data[key].length > 254) ||
+  fields.push('attendeeType', 'instituteId');
+  if (fields.some(key => typeof data[key] !== 'string' || !data[key].trim() || data[key].length > 254) ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) ||
-      (student && !['Student', 'Staff'].includes(data.attendeeType))) {
+      data.attendeeType !== 'Student') {
     return res.status(400).end();
   }
   const image = data.paymentScreenshot;
